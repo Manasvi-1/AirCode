@@ -15,7 +15,7 @@ GATEWAY := apps/gateway
 
 .DEFAULT_GOAL := help
 
-.PHONY: help venv install test lint fmt ci-local up down logs phonehome-check tree demo bake sbom harden readiness release version model-pack-verify
+.PHONY: help venv install test lint fmt ci-local up down logs phonehome-check tree demo bake sbom harden readiness release version model-pack-verify poc-up
 
 help:
 	@echo "AirCode $$(cat VERSION 2>/dev/null || echo '?') — common targets"
@@ -26,17 +26,14 @@ help:
 	@echo "    make lint / fmt       Ruff check / auto-fix"
 	@echo "    make ci-local         install + lint + test + phonehome + readiness + model-pack"
 	@echo ""
-	@echo "  Demo & release"
-	@echo "    make demo             scripts/demo.sh (AIRCODE_DEMO_MOCK)"
+	@echo "  Demo & PoC stack"
+	@echo "    make demo             scripts/demo.sh (AIRCODE_DEMO_MOCK) + UI smoke"
+	@echo "    make poc-up           Docker-free Gateway+Admin+Desk Web (Ctrl+C stops)"
 	@echo "    make readiness        scripts/check-readiness.py"
-	@echo "    make bake             Rootfs overlay tarball"
-	@echo "    make sbom             Offline SPDX SBOM (no Syft required)"
-	@echo "    make harden           Host harden dry-run"
-	@echo "    make release          Offline software release tarball"
-	@echo "    make phonehome-check  Never-phone-home regressions"
-	@echo "    make model-pack-verify  Lint manifests + fixture verify (no weights/network)"
+	@echo "    make bake / sbom / harden / release"
+	@echo "    make phonehome-check / model-pack-verify"
 	@echo ""
-	@echo "  Compose"
+	@echo "  Compose (requires Docker)"
 	@echo "    make up / down / logs Docker Compose gateway stack"
 	@echo ""
 	@echo "  Misc"
@@ -70,6 +67,9 @@ ci-local: install lint test phonehome-check readiness model-pack-verify
 
 demo:
 	bash scripts/demo.sh
+
+poc-up:
+	bash scripts/poc-stack.sh
 
 bake:
 	bash scripts/bake-rootfs.sh /tmp/aircode-rootfs-overlay.tgz

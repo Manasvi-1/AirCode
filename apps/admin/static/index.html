@@ -81,20 +81,22 @@
       <label for="base">Gateway base URL</label>
       <input id="base" value="http://127.0.0.1:8080" />
       <label for="token">API token</label>
-      <input id="token" type="password" value="dev-token-change-me" />
+      <input id="token" type="password" value="dev-token" />
       <div class="row">
         <button type="button" id="btnStatus">Refresh status</button>
         <button type="button" class="secondary" id="btnPolicy">Policy</button>
         <button type="button" class="secondary" id="btnReady">Readiness</button>
       </div>
-      <pre id="statusOut">Click refresh.</pre>
+      <pre id="statusOut">Click refresh. Default local token is <code>dev-token</code> (change on shared hosts).</pre>
     </section>
 
     <section>
       <h2>Phone-home / network</h2>
       <div class="row">
         <button type="button" class="secondary" id="btnPhone">Phone-home</button>
+        <button type="button" class="secondary" id="btnProbe">Probe denylist</button>
         <button type="button" class="secondary" id="btnNet">Network</button>
+        <button type="button" class="secondary" id="btnDeep">Deep health</button>
       </div>
       <pre id="netOut"></pre>
     </section>
@@ -157,6 +159,17 @@
     $("btnPhone").onclick = async () => {
       try { show("netOut", await api("/admin/phone-home")); }
       catch (e) { show("netOut", String(e)); }
+    };
+    $("btnProbe").onclick = async () => {
+      try { show("netOut", await api("/admin/security/phone-home-probe")); }
+      catch (e) { show("netOut", String(e)); }
+    };
+    $("btnDeep").onclick = async () => {
+      try {
+        const base = $("base").value.replace(/\/$/, "");
+        const res = await fetch(base + "/health/deep");
+        show("netOut", await res.json());
+      } catch (e) { show("netOut", String(e)); }
     };
     $("btnNet").onclick = async () => {
       try { show("netOut", await api("/admin/network")); }
