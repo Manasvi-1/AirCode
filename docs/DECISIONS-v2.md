@@ -37,6 +37,7 @@ Everything from v1.0–v1.1, plus:
 - **v2.1.0** model-pack offline delivery: runbook + `verify-model-pack.py` + founder-only fetch (still no weights in git; real 14B quality remains metal-gated)
 - **v2.1.1** desk-web + gateway phone-home probe / RAG citations / `/health/deep` (offline-safe browser Desk)
 - **v2.2.0** runnable PoC stack: `poc-stack.sh`, expanded `demo.sh`, token/CORS alignment, Admin probe/deep-health — still no weights in git
+- **v2.2.1** Admin offline media verify (`/admin/model-packs/verify`, `/admin/updates/verify`) + `ollama-smoke.sh` SKIP-if-missing
 
 ## Marketing rule (unchanged)
 

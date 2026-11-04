@@ -15,7 +15,7 @@ GATEWAY := apps/gateway
 
 .DEFAULT_GOAL := help
 
-.PHONY: help venv install test lint fmt ci-local up down logs phonehome-check tree demo bake sbom harden readiness release version model-pack-verify poc-up
+.PHONY: help venv install test lint fmt ci-local up down logs phonehome-check tree demo bake sbom harden readiness release version model-pack-verify poc-up ollama-smoke
 
 help:
 	@echo "AirCode $$(cat VERSION 2>/dev/null || echo '?') — common targets"
@@ -29,6 +29,7 @@ help:
 	@echo "  Demo & PoC stack"
 	@echo "    make demo             scripts/demo.sh (AIRCODE_DEMO_MOCK) + UI smoke"
 	@echo "    make poc-up           Docker-free Gateway+Admin+Desk Web (Ctrl+C stops)"
+	@echo "    make ollama-smoke     Real Ollama smoke (SKIP if daemon down)"
 	@echo "    make readiness        scripts/check-readiness.py"
 	@echo "    make bake / sbom / harden / release"
 	@echo "    make phonehome-check / model-pack-verify"
@@ -70,6 +71,9 @@ demo:
 
 poc-up:
 	bash scripts/poc-stack.sh
+
+ollama-smoke:
+	bash scripts/ollama-smoke.sh
 
 bake:
 	bash scripts/bake-rootfs.sh /tmp/aircode-rootfs-overlay.tgz

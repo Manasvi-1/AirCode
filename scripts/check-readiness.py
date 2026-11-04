@@ -41,6 +41,7 @@ REQUIRED = [
     "apps/admin/static/index.html",
     "scripts/demo.sh",
     "scripts/poc-stack.sh",
+    "scripts/ollama-smoke.sh",
     "scripts/install-dev.sh",
     "scripts/run-gateway.sh",
     "scripts/verify-update.py",

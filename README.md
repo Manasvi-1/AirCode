@@ -3,7 +3,7 @@
 **Air-gapped coding & docs AI that never phones home.**
 
 [![CI](https://github.com/Manasvi-1/AirCode/actions/workflows/ci.yml/badge.svg)](https://github.com/Manasvi-1/AirCode/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-2.2.0-0B3D2E)](VERSION)
+[![Version](https://img.shields.io/badge/version-2.2.1-0B3D2E)](VERSION)
 [![License](https://img.shields.io/badge/license-Proprietary-444444)](LICENSE)
 [![Phone home](https://img.shields.io/badge/phone%20home-disabled-1B6B4A)](docs/never-phone-home.md)
 
@@ -14,7 +14,7 @@ Private monorepo for the AirCode appliance — offline coding completions, ask-t
 
 | | |
 |---|---|
-| **Status** | Runnable software PoC (`v2.2.0`) |
+| **Status** | Runnable software PoC (`v2.2.1`) |
 | **Default stack** | Ubuntu 24.04 · Ollama · Code - OSS + Continue · LanceDB · FastAPI |
 | **Sacred rule** | [`PHONE_HOME=0`](docs/never-phone-home.md) on customer images |
 | **Decisions** | [`docs/DECISIONS-v2.md`](docs/DECISIONS-v2.md) |
@@ -126,7 +126,7 @@ Contribution norms: [`CONTRIBUTING.md`](CONTRIBUTING.md) · Conduct: [`CODE_OF_C
 
 - **License:** Proprietary — all rights reserved. See [`LICENSE`](LICENSE). Desk files with an explicit MIT header remain MIT.
 - **Model weights:** not distributed in this repository; upstream model licenses apply separately.
-- **Release:** `v2.2.0` on `main`. Changelog: [`CHANGELOG.md`](CHANGELOG.md).
+- **Release:** `v2.2.1` on `main`. Changelog: [`CHANGELOG.md`](CHANGELOG.md).
 - **Not in this repo yet:** production cosign root ceremony, full ISO Packer bake on metal, counsel-reviewed contracts.
 
 ---

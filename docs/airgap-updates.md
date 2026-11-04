@@ -16,6 +16,7 @@ Model-weight USB packs (separate from OS/app updates): [`docs/operations/model-p
 | `scripts/fetch-model-pack.sh` | **Founder/dev_tether only** — `ollama pull` wrapper (not for customer images) |
 | `scripts/sign-release.sh` | Cosign sign-blob (founder offline key) |
 | `scripts/apply-update.sh` | Verify then apply; `AIRCODE_UPDATE_DRY_RUN=1` verify-only |
+| Admin API | `POST /admin/updates/verify` · `POST /admin/model-packs/verify` (allowlisted media paths) |
 
 ### HMAC bootstrap (CI / founder dry-run)
 
