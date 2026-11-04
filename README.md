@@ -19,6 +19,7 @@ Private monorepo for the AirCode appliance — offline coding completions, ask-t
 | **Sacred rule** | [`PHONE_HOME=0`](docs/never-phone-home.md) on customer images |
 | **Decisions** | [`docs/DECISIONS-v2.md`](docs/DECISIONS-v2.md) |
 | **Docs index** | [`docs/INDEX.md`](docs/INDEX.md) |
+| **Live status** | [`docs/status/LIVE-STATUS.md`](docs/status/LIVE-STATUS.md) |
 | **Research** | [`docs/research/`](docs/research/README.md) — low-cost strength playbook + BOM/model-tier tables |
 
 ---
