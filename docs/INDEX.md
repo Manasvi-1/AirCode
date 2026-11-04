@@ -61,6 +61,16 @@
 | [go-to-market/demo-video-script.md](go-to-market/demo-video-script.md) | Unlisted demo script |
 | [go-to-market/funder-readiness-checklist.md](go-to-market/funder-readiness-checklist.md) | Raise gate tracking |
 
+## Continuous improvement (Project store)
+
+Living playbook outside this git tree (founder/Project Context store — not vendored here):
+
+| Doc | Purpose |
+|---|---|
+| `docs/aircode-low-cost-strength-playbook.md` | Low-cost BOM + models + security + weekly research cadence |
+| `docs/aircode-improvement/bom-comparison.csv` | SKU / import comparison bands |
+| `docs/aircode-improvement/model-tier-matrix.md` | VRAM-tier code+embed matrix |
+
 ## Prior decisions
 
 - [DECISIONS-v1.md](DECISIONS-v1.md) · [DECISIONS-v1.1.md](DECISIONS-v1.1.md)
