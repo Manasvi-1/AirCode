@@ -8,4 +8,6 @@
 | `discovery-call-script.md` | 30-min discovery (5 questions) |
 | `demo-video-script.md` | 5–7 min unlisted recording script |
 | `funder-readiness-checklist.md` | Raise gate tracking |
-| `icp-30-orgs.csv` | Beachhead org list template |
+| `icp-30-orgs.csv` | Beachhead org list — 30 EXAMPLE fill rows |
+| `icp-fill-guide.md` | How to replace EXAMPLE rows + research mix |
+| `founder-hardware-path-14-day.md` | Next 14 days after v2.0.0 (metal-gated, no lawyer) |

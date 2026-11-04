@@ -21,13 +21,18 @@ Everything from v1.0–v1.1, plus:
 
 | Leftover | Needs |
 |---|---|
-| Push to `Manasvi-1/AirCode` | GitHub App grant / ConnectScm working for that repo |
+| ~~Push to `Manasvi-1/AirCode`~~ | **Done** — `main` + `v2.0.0` @ `a8cb566` |
 | Real 14B inference quality on partner metal | GPU workstation + Ollama model pull |
 | Full Ubuntu ISO Packer bake | Founder build host + ISO |
 | Production cosign root key | Offline ceremony / YubiKey |
 | Entity, MSA, counsel-reviewed LOI | Licensed lawyer / CA |
 | SOC 2 / HIPAA / ISO claims | Auditor — never claim until true |
 | Paid design-partner cage install | Travel + hardware BOM |
+
+## Software leftovers advanced without metal/lawyer
+
+- Expanded ICP CSV (30 EXAMPLE rows) + `icp-fill-guide.md`
+- `founder-hardware-path-14-day.md` — next execution window post-push
 
 ## Marketing rule (unchanged)
 

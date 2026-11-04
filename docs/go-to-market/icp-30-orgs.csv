@@ -1,33 +1,34 @@
 # EXAMPLE ROWS — replace with real targets. Do not contact fictional domains as if real.
 # ICP: India BFSI / healthcare IT / legal-tech / captively regulated product orgs, ~50–500 engineers, likely banned or restricting cloud coding agents.
+# Fill guide: docs/go-to-market/icp-fill-guide.md
 org_name,vertical,hq_city,approx_eng_size,persona_champion,persona_economic_buyer,warm_intro,banned_cloud_agents,diy_today,next_step,notes,example_flag
 EXAMPLE — Himalaya Payments Pvt Ltd,BFSI / fintech,Bengaluru,180,Head of Platform Engineering,CISO,College batchmate in DevEx,unknown,Ollama on laptops,Book discovery,Core banking adjacent; on-prem APIs,EXAMPLE
 EXAMPLE — CareStack Health Systems,Healthcare IT,Chennai,90,Staff Engineer / DevEx,VP Security,None yet — LinkedIn,unknown,Copilot blocked; no DIY standard,Find warm path,PHI-adjacent codebases; start with internal tools repos,EXAMPLE
 EXAMPLE — NyayaDocs LegalTech,Legal-tech,Mumbai,60,CTO,CTO + General Counsel,Accelerator Slack,unknown,Continue + shared GPU,Ask intro via accelerator,Document privilege sensitivity; air-gap messaging fits,EXAMPLE
 EXAMPLE — Sahyadri Mutual Bank IT,BFSI,Pune,250,DevEx Lead,CISO,Uncle’s colleague (weak),unknown,Unknown,Validate if cloud agents banned,Prefer cage-hosted PoC language,EXAMPLE
 EXAMPLE — MedAssure Claims Cloud (captive),Healthcare / insurance,Hyderabad,120,Director of Engineering,CISO,Ex-colleague,yes — rumor,Shadow ChatGPT,Confirm ban policy in call,Wedge: internal tools + policy docs RAG first,EXAMPLE
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
-,,,,,,,,,,,,,
+EXAMPLE — Deccan Card Rails,BFSI / payments,Bengaluru,140,Platform Eng Manager,CISO,None yet,unknown,VPN exception for Copilot on non-core,Find FinTech alumni,PCI-adjacent; ask which repos are blocked,EXAMPLE
+EXAMPLE — Kaveri Health Records,Healthcare IT,Bengaluru,75,Staff Engineer,VP Engineering + InfoSec,Meetup acquaintance,unknown,Local LLMs informal,Ask for Security intro,EHR integrations; docs RAG wedge,EXAMPLE
+EXAMPLE — BriefCase Contract AI,Legal-tech,Bengaluru,55,Head of Engineering,CTO + GC,YCombinator/accel warm,unknown,Claude web only (shadow),Confirm customer contract bans,Privilege + customer data in prompts risk,EXAMPLE
+EXAMPLE — Godavari NBFC Tech,BFSI / lending,Mumbai,200,DevEx Lead,CISO,None yet,unknown,Unknown,LinkedIn CISO content engage,RBI-regulated NBFC captive IT likely,EXAMPLE
+EXAMPLE — OrthoPlan Surgical Software,Healthcare IT,Pune,80,Director of Engineering,CISO,College senior,unknown,Banned Copilot rumor,Warm intro ask,Device-adj software; air-gap narrative strong,EXAMPLE
+EXAMPLE — LexIndia Discovery Platform,Legal-tech,Delhi NCR,70,VP Engineering,GC + CISO,Law-school friend → eng,unknown,No AI coding tools approved,Book 30-min,Litigation hold sensitivity,EXAMPLE
+EXAMPLE — Coral Bank Digital Factory,BFSI,Chennai,320,Head of Platform,CISO,None yet,unknown,Private Copilot trial stalled,Find partner bank intro,Large eng; procurement slow — LOI discipline,EXAMPLE
+EXAMPLE — PulseLab Diagnostics SaaS,Healthcare IT,Hyderabad,95,DevEx / Staff,VP Security,Ex-colleague,unknown,Ollama DIY wiki,Ask cage GPU reality,Lab systems; start internal tools,EXAMPLE
+EXAMPLE — Surat Textile Coop Core IT,BFSI / coop bank,Surat,110,IT Head,CISO-equivalent,Family weak tie,unknown,No cloud agents,Validate eng size,Cage PoC language; Hindi/English mix ok,EXAMPLE
+EXAMPLE — ClaimFast TPA Systems,Healthcare / insurance,Mumbai,130,Eng Manager,CISO,None yet,unknown,Unknown,Research public security posts,TPA data sensitivity; questionnaire pack ready,EXAMPLE
+EXAMPLE — DocketWise India,Legal-tech,Bengaluru,50,CTO,CTO,Accelerator Slack,unknown,Continue + CPU,Ask intro,Smaller eng — still ICP if air-gap pain real,EXAMPLE
+EXAMPLE — Nilgiri Wealth PMS Tech,BFSI / wealth,Bengaluru,85,Platform Lead,CISO,Angel intro possible,unknown,Shadow ChatGPT,Confirm SEBI-adj constraints,Internal tools first,EXAMPLE
+EXAMPLE — BayLeaf Hospital Information,Healthcare IT,Kochi,100,Head of Engineering,CIO + Security,None yet,unknown,On-prem only culture,Find Kerala health-tech warm path,Strong on-prem bias,EXAMPLE
+EXAMPLE — ClauseTree CLM,Legal-tech,Pune,65,Director of Eng,GC,None yet,unknown,Copilot blocked on prod repos,LinkedIn outreach draft,CLM customer contracts ban SaaS AI,EXAMPLE
+EXAMPLE — Indus Microfinance Platform,BFSI / NBFC,Jaipur,150,DevEx Lead,CISO,College batch,unknown,Unknown,Warm text this week,Field-heavy NBFC; cage in HQ,EXAMPLE
+EXAMPLE — RenalCare Device Cloud (captive),Healthcare,Bengaluru,160,Staff / DevEx,CISO,Ex-manager,yes — rumor,Air-gapped build machines already,Confirm appliance ownership,They may already have GPU cages — fit check,EXAMPLE
+EXAMPLE — TribunalFile eCourts Vendor,Legal-tech,Delhi NCR,90,VP Eng,CISO + GC,None yet,unknown,Unknown,Public tender/security page read,Gov-adj; long sales — LOI only,EXAMPLE
+EXAMPLE — UPI Neighbor Bank Lab,BFSI / payments,Mumbai,280,Platform Eng,CISO,Fintech Slack weak,unknown,Exception process for SaaS AI,Ask who owns exceptions,High prestige logo; slow security,EXAMPLE
+EXAMPLE — Arogya Benefits Admin,Healthcare / insurance,Bengaluru,110,Eng Lead,VP Security,None yet,unknown,DIY Ollama,Find warm path,Benefits admin PHI-adj docs,EXAMPLE
+EXAMPLE — CounselOps Knowledge Base,Legal-tech,Hyderabad,45,CTO,CTO + GC,Accel,unknown,No approved coding AI,Still list if privilege pain; size borderline,Small but sharp ICP signal,EXAMPLE
+EXAMPLE — Peninsula Housing Finance IT,BFSI,Mumbai,170,Head of Engineering,CISO,None yet,unknown,Unknown,Map buying committee,Housing finance regulated,EXAMPLE
+EXAMPLE — ScanSafe Radiology Workflow,Healthcare IT,Bengaluru,88,Staff Engineer,CISO,Meetup,unknown,Cloud agents banned on imaging repos,Ask discovery,Imaging metadata sensitivity,EXAMPLE
+EXAMPLE — Mandamus Compliance Suite,Legal-tech / regtech,Bengaluru,70,Head of Platform,CISO,None yet,unknown,Tabnine eval stalled,Compare appliance vs Tabnine pitch,Good competitive discovery,EXAMPLE
+EXAMPLE — Coastal Co-op Core Banking Vendor,BFSI,Mangaluru,190,DevEx,CISO,Weak alumni,unknown,On-prem delivery culture,Validate cloud-agent policy,Vendor to banks — dual air-gap story,EXAMPLE
+EXAMPLE — VitaChain Clinical Trials Soft,Healthcare IT,Bengaluru,105,Director of Engineering,VP Security + Compliance,Ex-colleague,unknown,VPC SaaS AI debated,Ask air-gap vs VPC preference,Trials data; wedge internal tools,EXAMPLE
