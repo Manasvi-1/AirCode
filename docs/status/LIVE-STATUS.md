@@ -124,7 +124,13 @@ AIRCODE_DEMO_MOCK=0 AIRCODE_OLLAMA_BASE=http://127.0.0.1:11434 bash scripts/poc-
 
 ---
 
-## Update — next slice started
+---
 
-- LIVE-STATUS merged via PR #5 → see GitHub `main`
-- Follow-up PR #6: Admin offline media verify (v2.2.1) — merge when CI green
+## Shipped update (v2.2.1)
+
+- [PR #5](https://github.com/Manasvi-1/AirCode/pull/5) LIVE-STATUS → `227aae9`
+- [PR #6](https://github.com/Manasvi-1/AirCode/pull/6) Admin offline media verify → **`main` / tag `v2.2.1` @ `6186280177d4da2d77737cb54d466694ba00c242`**
+- Tests: **76** (65 gateway + 9 image + 2 evals)
+- `make ollama-smoke` SKIP-clean without daemon
+
+
