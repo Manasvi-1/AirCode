@@ -26,6 +26,7 @@ Mark when true. Software items are gated by `scripts/check-readiness.py`.
 ## Capital story
 - [x] BOM ranges in venture plan (store docs)
 - [x] Explicit “no custom silicon in year 1”
+- [x] Low-cost strength playbook + BOM/model matrices (Project store: `docs/aircode-low-cost-strength-playbook.md`, `docs/aircode-improvement/`) — refresh price bands monthly
 - [ ] Bank/runway numbers founder-owned (private)
 
 ## Distribution
