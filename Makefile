@@ -9,17 +9,17 @@ PYTEST := $(VENV)/bin/pytest
 RUFF := $(VENV)/bin/ruff
 GATEWAY := apps/gateway
 
-.PHONY: help venv install test lint fmt ci-local up down logs phonehome-check tree demo
+.PHONY: help venv install test lint fmt ci-local up down logs phonehome-check tree demo bake sbom harden
 
 help:
-	@echo "AirCode v1.0 targets:"
+	@echo "AirCode v1.1 targets:"
 	@echo "  make install   - create venv + install gateway deps"
 	@echo "  make test      - GPU-free unit tests"
 	@echo "  make demo      - one-command funder demo (mock, no GPU)"
-	@echo "  make lint      - ruff check"
-	@echo "  make ci-local  - install + lint + test + phonehome-check"
-	@echo "  make up / down - docker compose stack"
-	@echo "  make phonehome-check - assert Desk/overlay never phone home"
+	@echo "  make bake      - assemble rootfs overlay tarball"
+	@echo "  make sbom      - generate offline SPDX-lite SBOM"
+	@echo "  make harden    - dry-run host harden checklist"
+	@echo "  make lint / ci-local / up / down / phonehome-check"
 
 venv:
 	$(PYTHON) -m venv $(VENV)
@@ -43,6 +43,15 @@ ci-local: install lint test phonehome-check
 
 demo:
 	bash scripts/demo.sh
+
+bake:
+	bash scripts/bake-rootfs.sh /tmp/aircode-rootfs-overlay.tgz
+
+sbom:
+	python3 packages/sbom/generate.py -o /tmp/aircode-sbom.spdx.json
+
+harden:
+	DRY_RUN=1 bash scripts/harden-host.sh
 
 phonehome-check:
 	@grep -q '"ALLOW_ANONYMOUS_TELEMETRY": false' apps/desk/continue/config.json

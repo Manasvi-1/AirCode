@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0 — 2026-11-05
+
+Full software appliance kit (still no GitHub push / no physical ISO bake on agent).
+
+- Rootfs bake tarball (`scripts/bake-rootfs.sh`) + host harden dry-run
+- Overlay: systemd unit, sysctl, disable-phone-home service list
+- Packer HCL docs template; optional LAN TLS cert generator
+- SBOM generator (`packages/sbom/generate.py`); desk config installer
+- Compose profiles (`ollama` optional); `/admin/policy`; request-id headers
+- HMAC root key helper for offline update signing tests
+
 ## 1.0.0 — 2026-11-04
 
 Demo-ready software MVP (funder + first PoC).

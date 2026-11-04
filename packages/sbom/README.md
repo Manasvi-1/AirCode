@@ -2,10 +2,16 @@
 
 CI generates an SPDX SBOM via Syft (see `.github/workflows/ci.yml`).
 
-Local:
+Local (offline, no Syft required):
 
 ```bash
-# if syft installed
+python3 packages/sbom/generate.py -o /tmp/aircode-sbom.spdx.json
+# or: make sbom
+```
+
+If Syft is installed on a founder build machine:
+
+```bash
 syft dir:. -o spdx-json > sbom.spdx.json
 ```
 

@@ -1,7 +1,7 @@
 # AirCode
 
 **Air-gapped coding & docs AI that never phones home.**  
-**Version:** 1.0.0 (demo-ready software MVP)
+**Version:** 1.1.0 (full software appliance kit · demo + bake/harden scripts)
 
 > Customer images ship with `PHONE_HOME=0`. See [`docs/never-phone-home.md`](docs/never-phone-home.md).  
 > Scope decisions: [`docs/DECISIONS-v1.md`](docs/DECISIONS-v1.md).
@@ -11,9 +11,11 @@
 ```bash
 bash scripts/install-dev.sh
 bash scripts/demo.sh
+# full kit extras:
+make bake && make sbom && make harden
 ```
 
-Manual guide: [`docs/DEMO.md`](docs/DEMO.md) · Install: [`docs/INSTALL.md`](docs/INSTALL.md)
+Manual guide: [`docs/DEMO.md`](docs/DEMO.md) · Install: [`docs/INSTALL.md`](docs/INSTALL.md) · Decisions: [`docs/DECISIONS-v1.1.md`](docs/DECISIONS-v1.1.md)
 
 ## Layout
 

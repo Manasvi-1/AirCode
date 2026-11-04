@@ -1,4 +1,4 @@
-# AirCode v1.0 — Install (dev / PoC host)
+# AirCode v1.1 — Install (dev / PoC host)
 
 ## Requirements
 
@@ -13,6 +13,8 @@ cd /path/to/AirCode
 bash scripts/install-dev.sh          # venv at /tmp/aircode-venv by default
 make test VENV=/tmp/aircode-venv
 bash scripts/demo.sh                 # mock demo, no GPU
+make bake && make sbom && make harden
+bash scripts/install-desk-config.sh  # writes ~/.continue/config.aircode.json unless FORCE=1
 ```
 
 ## Run gateway

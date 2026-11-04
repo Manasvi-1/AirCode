@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "Continue.continue"
+  ],
+  "unwantedRecommendations": [],
+  "aircode": {
+    "note": "Install Continue, then run scripts/install-desk-config.sh. Telemetry must stay off."
+  }
+}

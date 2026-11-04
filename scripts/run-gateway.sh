@@ -18,4 +18,9 @@ if [[ ! -x "${VENV}/bin/uvicorn" ]]; then
 fi
 
 cd "${ROOT}/apps/gateway"
-exec "${VENV}/bin/uvicorn" aircode_gateway.main:app --host 127.0.0.1 --port "${AIRCODE_PORT:-8080}"
+UV_ARGS=(aircode_gateway.main:app --host 127.0.0.1 --port "${AIRCODE_PORT:-8080}")
+if [[ -n "${AIRCODE_TLS_CERT:-}" && -n "${AIRCODE_TLS_KEY:-}" ]]; then
+  UV_ARGS+=(--ssl-certfile "${AIRCODE_TLS_CERT}" --ssl-keyfile "${AIRCODE_TLS_KEY}")
+  echo "TLS enabled"
+fi
+exec "${VENV}/bin/uvicorn" "${UV_ARGS[@]}"

@@ -186,8 +186,13 @@ async def security_and_limits(request: Request, call_next):  # noqa: ANN001
     if metrics:
         metrics.incr("requests")
 
+    import uuid
+
+    req_id = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
     response = await call_next(request)
+    response.headers["X-Request-Id"] = req_id
     response.headers["X-AirCode-Phone-Home"] = "0"
+    response.headers["X-AirCode-Version"] = __version__
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Frame-Options"] = "DENY"
@@ -645,6 +650,20 @@ async def admin_status(request: Request, _: str = Depends(require_token)) -> dic
 @app.get("/admin/metrics")
 async def admin_metrics(request: Request, _: str = Depends(require_token)) -> dict[str, Any]:
     return _metrics(request).snapshot()
+
+
+@app.get("/admin/policy")
+async def admin_policy(request: Request, _: str = Depends(require_token)) -> dict[str, Any]:
+    s = _settings(request)
+    return {
+        "phone_home": s.phone_home,
+        "network_mode": s.network_mode,
+        "agent_writes_enabled": s.agent_writes_enabled,
+        "terminal_tools_enabled": s.terminal_tools_enabled,
+        "demo_mock": s.demo_mock,
+        "rate_limit_per_min": s.rate_limit_per_min,
+        "tls_configured": bool(s.tls_cert and s.tls_key),
+    }
 
 
 @app.get("/", response_class=PlainTextResponse)

@@ -40,6 +40,12 @@ class Settings(BaseSettings):
         default="http://127.0.0.1:8090,http://localhost:8090",
         description="Comma-separated Admin origins; empty disables CORS",
     )
+    tls_cert: str = Field(default="", description="Optional PEM cert path for HTTPS")
+    tls_key: str = Field(default="", description="Optional PEM key path for HTTPS")
+    terminal_tools_enabled: bool = Field(
+        default=False,
+        description="Admin kill switch: Desk terminal tools allowed (default off for PoC)",
+    )
 
     def allow_roots(self) -> list[Path]:
         if not self.index_allow_roots.strip():

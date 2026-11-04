@@ -1,0 +1,24 @@
+[Unit]
+Description=AirCode Gateway (never phone home)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aircode
+Group=aircode
+EnvironmentFile=-/etc/aircode/phone-home.env
+Environment=AIRCODE_PHONE_HOME=0
+Environment=AIRCODE_NETWORK_MODE=airgap
+WorkingDirectory=/opt/aircode/apps/gateway
+ExecStart=/opt/aircode/.venv/bin/uvicorn aircode_gateway.main:app --host 0.0.0.0 --port 8080
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/aircode /var/log/aircode
+
+[Install]
+WantedBy=multi-user.target

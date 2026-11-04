@@ -84,6 +84,7 @@
       <input id="token" type="password" value="dev-token-change-me" />
       <div class="row">
         <button type="button" id="btnStatus">Refresh status</button>
+        <button type="button" class="secondary" id="btnPolicy">Policy</button>
       </div>
       <pre id="statusOut">Click refresh.</pre>
     </section>
@@ -142,6 +143,10 @@
     }
     $("btnStatus").onclick = async () => {
       try { show("statusOut", await api("/admin/status")); }
+      catch (e) { show("statusOut", String(e)); }
+    };
+    $("btnPolicy").onclick = async () => {
+      try { show("statusOut", await api("/admin/policy")); }
       catch (e) { show("statusOut", String(e)); }
     };
     $("btnPhone").onclick = async () => {

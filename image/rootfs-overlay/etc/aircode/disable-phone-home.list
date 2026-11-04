@@ -1,0 +1,14 @@
+# Services / timers to mask on customer images (Ubuntu 24.04 names)
+# Applied by scripts/harden-host.sh — review before enabling.
+apt-daily.timer
+apt-daily-upgrade.timer
+motd-news.timer
+unattended-upgrades.service
+snapd.service
+cloud-init.service
+cloud-init-local.service
+cloud-config.service
+cloud-final.service
+ubuntu-report.service
+whoopsie.service
+populatereport.service

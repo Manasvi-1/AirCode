@@ -83,3 +83,13 @@ def test_metrics(mock_client: TestClient) -> None:
     snap = m.json()
     assert snap["chat"] >= 1
     assert snap["mock_replies"] >= 1
+
+
+def test_admin_policy_and_version_header(mock_client: TestClient) -> None:
+    r = mock_client.get("/admin/policy", headers=AUTH)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["phone_home"] == 0
+    assert body["terminal_tools_enabled"] is False
+    assert r.headers.get("X-AirCode-Version")
+    assert r.headers.get("X-Request-Id")
