@@ -33,14 +33,20 @@ REQUIRED = [
     "docs/security/air-gap-proof-notes.md",
     "docs/operations/poc-runbook.md",
     "docs/operations/support-boundaries.md",
+    "docs/operations/model-packs.md",
     "apps/gateway/aircode_gateway/main.py",
     "apps/desk/continue/config.json",
+    "apps/desk-web/index.html",
     "apps/admin/static/index.html",
     "scripts/demo.sh",
     "scripts/verify-update.py",
+    "scripts/verify-model-pack.py",
+    "scripts/fetch-model-pack.sh",
     "scripts/egress-deny.sh",
     "scripts/bake-rootfs.sh",
     "scripts/make-release.sh",
+    "models/packs/qwen25-coder-14b.manifest.json",
+    "models/packs/README.md",
     "fixtures/sample-repo/auth.py",
     "image/rootfs-overlay/etc/aircode/phone-home.env",
 ]
@@ -60,6 +66,11 @@ def main() -> int:
         errors.append("overlay PHONE_HOME=0 missing")
     if not version.startswith("2."):
         errors.append(f"VERSION should be 2.x for this gate (got {version})")
+    fetch = (ROOT / "scripts" / "fetch-model-pack.sh").read_text(encoding="utf-8")
+    if "AIRCODE_DEV_TETHER" not in fetch:
+        errors.append("fetch-model-pack.sh must require AIRCODE_DEV_TETHER")
+    if "FOUNDER" not in fetch.upper() and "dev_tether" not in fetch:
+        errors.append("fetch-model-pack.sh must be labeled founder/dev_tether only")
     report = {"version": version, "ok": not errors, "checked": len(REQUIRED), "errors": errors}
     print(json.dumps(report, indent=2))
     return 0 if not errors else 1

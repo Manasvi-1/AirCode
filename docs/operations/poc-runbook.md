@@ -8,9 +8,11 @@
 ## Day 1 — Install
 ```bash
 bash scripts/install-dev.sh
-# Real models (GPU host):
-#   ollama pull <code-model> && ollama pull nomic-embed-text
+# Real models on founder/dev_tether GPU host only:
+#   ollama pull qwen2.5-coder:14b && ollama pull nomic-embed-text
+#   # or: AIRCODE_DEV_TETHER=1 bash scripts/fetch-model-pack.sh
 #   AIRCODE_DEMO_MOCK=0 bash scripts/run-gateway.sh
+# Customer air-gap: apply signed USB pack (docs/operations/model-packs.md) — never ollama pull
 # Mock narrative:
 bash scripts/demo.sh
 bash scripts/install-desk-config.sh

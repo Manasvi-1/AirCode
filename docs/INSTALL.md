@@ -1,4 +1,4 @@
-# AirCode v1.1 — Install (dev / PoC host)
+# AirCode — Install (dev / PoC host)
 
 ## Requirements
 
@@ -23,9 +23,14 @@ bash scripts/install-desk-config.sh  # writes ~/.continue/config.aircode.json un
 # Mock (default in run-gateway.sh)
 bash scripts/run-gateway.sh
 
-# Real Ollama
+# Real Ollama (founder/dev tether — not for customer air-gap images)
+ollama pull qwen2.5-coder:14b
+ollama pull nomic-embed-text
+# or: AIRCODE_DEV_TETHER=1 bash scripts/fetch-model-pack.sh
 AIRCODE_DEMO_MOCK=0 AIRCODE_OLLAMA_BASE=http://127.0.0.1:11434 bash scripts/run-gateway.sh
 ```
+
+Customer air-gap hosts apply signed USB model packs only — see [`docs/operations/model-packs.md`](operations/model-packs.md). Never `ollama pull` / curl public model hosts from a cage image.
 
 ## Docker Compose
 

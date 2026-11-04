@@ -1,29 +1,40 @@
 {
   "pack_id": "qwen25-coder-14b-q5",
   "version": "2026.11.04",
-  "description": "Bootstrap coding model pack metadata — weights NOT in git",
+  "audience": "customer_offline",
+  "description": "Bootstrap coding + embed pack metadata — weights NOT in git",
   "models": [
     {
       "name": "qwen2.5-coder:14b",
+      "ollama_tag": "qwen2.5-coder:14b",
       "role": "code_chat_completions",
+      "filename": "qwen2.5-coder-14b-q5_k_m.gguf",
       "quant": "Q5_K_M",
       "format": "gguf",
-      "license": "Apache-2.0 (verify upstream Qwen terms before redistribution)",
+      "license": "Apache-2.0 (verify current Qwen upstream terms before redistribution)",
+      "license_class": "apache_style",
+      "redistributable": "check_before_ship",
       "sha256": "REPLACE_AFTER_DOWNLOAD",
       "source": "customer-approved offline media or founder build machine only"
     },
     {
       "name": "nomic-embed-text",
+      "ollama_tag": "nomic-embed-text",
       "role": "embeddings",
+      "filename": "nomic-embed-text.gguf",
       "quant": "default",
       "format": "gguf",
-      "license": "verify upstream before redistribution",
+      "license": "verify Nomic / upstream before redistribution",
+      "license_class": "verify_upstream",
+      "redistributable": "check_before_ship",
       "sha256": "REPLACE_AFTER_DOWNLOAD",
       "source": "customer-approved offline media or founder build machine only"
     }
   ],
   "notes": [
     "Never commit weight files (*.gguf, *.safetensors, *.bin)",
-    "Verify checksums on apply; sign pack with cosign for customer USB updates"
+    "Verify checksums on apply; sign pack with HMAC/cosign for customer USB updates",
+    "Customer air-gap images must never ollama pull / curl public model hosts",
+    "Open-weight != always redistributable for commercial appliance — see docs/operations/model-packs.md"
   ]
 }

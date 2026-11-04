@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AirCode Desk</title>
+  <!-- Offline-first: system fonts only. Optional CDN fonts must never be required for UX. -->
+  <style>
+    :root {
+      --ink: #e8f0ea;
+      --muted: #8fa396;
+      --line: rgba(232, 240, 234, 0.12);
+      --panel: rgba(12, 22, 18, 0.72);
+      --accent: #3dffa8;
+      --accent-dim: #1a8f5c;
+      --warn: #e6b35a;
+      --danger: #ff6b6b;
+      --glow: rgba(61, 255, 168, 0.18);
+      --font-display: "Avenir Next", "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
+      --font-body: Georgia, "Times New Roman", "Iowan Old Style", serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      color: var(--ink);
+      font-family: var(--font-body);
+      background:
+        radial-gradient(1200px 700px at 8% -10%, #163528 0%, transparent 55%),
+        radial-gradient(900px 600px at 100% 0%, #0c1a28 0%, transparent 50%),
+        radial-gradient(800px 500px at 70% 110%, #1a2a20 0%, transparent 45%),
+        #070c0a;
+      overflow: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0; pointer-events: none; opacity: 0.35;
+      background-image: linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+      animation: gridDrift 28s linear infinite;
+    }
+    @keyframes gridDrift { to { background-position: 48px 48px; } }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    .shell {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 280px 1fr 300px;
+      gap: 0;
+      position: relative;
+      z-index: 1;
+    }
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; overflow: auto; }
+      body { overflow: auto; }
+      aside, .rail { max-height: none; }
+    }
+
+    aside, .rail, main {
+      border-color: var(--line);
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+    }
+    aside {
+      border-right: 1px solid var(--line);
+      padding: 1.5rem 1.25rem;
+      display: flex; flex-direction: column; gap: 1.25rem;
+    }
+    .brand {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 2rem;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+      animation: rise 0.7s ease both;
+    }
+    .brand span { color: var(--accent); }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex; align-items: center; gap: 0.45rem;
+    }
+    .tag i {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 12px var(--accent);
+      animation: pulse 2.2s ease infinite;
+    }
+    label { display: block; font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); margin: 0.6rem 0 0.25rem; letter-spacing: 0.06em; text-transform: uppercase; }
+    input, select, textarea {
+      width: 100%;
+      background: #050908;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 0.55rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+    input:focus, textarea:focus { outline: 1px solid var(--accent-dim); border-color: var(--accent-dim); }
+    .btn {
+      font-family: var(--font-display);
+      font-weight: 700;
+      border: 0;
+      border-radius: 6px;
+      padding: 0.65rem 0.9rem;
+      cursor: pointer;
+      background: var(--accent);
+      color: #04140c;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .btn.ghost {
+      background: transparent; color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .stack { display: flex; flex-direction: column; gap: 0.5rem; margin-top: auto; }
+    .stat {
+      font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted);
+      border-top: 1px solid var(--line); padding-top: 0.75rem;
+    }
+    .stat b { color: var(--ink); font-weight: 500; }
+
+    main {
+      display: flex; flex-direction: column;
+      border-right: 1px solid var(--line);
+      min-height: 0;
+    }
+    .hero {
+      padding: 1.75rem 1.75rem 1rem;
+      border-bottom: 1px solid var(--line);
+      animation: rise 0.8s ease 0.05s both;
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0.2rem 0 0.4rem;
+    }
+    .hero p { margin: 0; color: var(--muted); max-width: 36rem; font-size: 0.98rem; }
+    .feed {
+      flex: 1; overflow: auto; padding: 1.25rem 1.75rem;
+      display: flex; flex-direction: column; gap: 1rem;
+    }
+    .msg {
+      max-width: 48rem;
+      animation: rise 0.35s ease both;
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+    .msg.user { align-self: flex-end; background: rgba(61,255,168,0.06); }
+    .msg.bot { align-self: flex-start; background: rgba(255,255,255,0.02); }
+    .msg .who { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-dim); margin-bottom: 0.35rem; }
+    .msg.user .who { color: var(--muted); }
+    .msg .body { white-space: pre-wrap; line-height: 1.45; font-size: 0.95rem; }
+    .cites { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .cite {
+      font-family: var(--font-mono); font-size: 0.68rem;
+      border: 1px solid var(--line); padding: 0.2rem 0.45rem; border-radius: 999px; color: var(--muted);
+    }
+    .composer {
+      border-top: 1px solid var(--line);
+      padding: 1rem 1.75rem 1.25rem;
+      display: grid; grid-template-columns: 1fr auto; gap: 0.75rem; align-items: end;
+    }
+    .composer textarea { min-height: 72px; resize: vertical; font-family: var(--font-body); font-size: 1rem; }
+
+    .rail { padding: 1.25rem; overflow: auto; }
+    .rail h2 {
+      font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 0.08em;
+      text-transform: uppercase; margin: 0 0 0.75rem; color: var(--muted); font-weight: 700;
+    }
+    .probe {
+      font-family: var(--font-mono); font-size: 0.68rem;
+      display: flex; justify-content: space-between; gap: 0.5rem;
+      padding: 0.35rem 0; border-bottom: 1px solid var(--line); color: var(--muted);
+    }
+    .probe .ok { color: var(--accent); }
+    .probe .bad { color: var(--danger); }
+    pre.dump {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      background: #050908; border: 1px solid var(--line);
+      border-radius: 8px; padding: 0.65rem; overflow: auto; max-height: 180px; color: var(--muted);
+    }
+    .banner {
+      position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%);
+      z-index: 5; font-family: var(--font-mono); font-size: 0.72rem;
+      background: #04140c; border: 1px solid var(--accent-dim); color: var(--accent);
+      padding: 0.45rem 0.8rem; border-radius: 999px; display: none;
+      box-shadow: 0 0 40px var(--glow);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div>
+        <div class="tag"><i></i> Local · never phones home</div>
+        <div class="brand">Air<span>Code</span></div>
+      </div>
+      <div>
+        <label for="base">Gateway</label>
+        <input id="base" value="http://127.0.0.1:8080" />
+        <label for="token">Token</label>
+        <input id="token" type="password" value="dev-token" />
+        <label for="path">Index path (allowlisted)</label>
+        <input id="path" placeholder="/absolute/path/to/repo" />
+        <div class="stack" style="margin-top:0.85rem">
+          <button class="btn" type="button" id="btnConnect">Connect</button>
+          <button class="btn ghost" type="button" id="btnIndex">Index repo</button>
+          <button class="btn ghost" type="button" id="btnProbe">Phone-home probe</button>
+        </div>
+      </div>
+      <div class="stat">
+        Status: <b id="statusLine">idle</b><br />
+        Mode: <b id="modeLine">—</b><br />
+        Version: <b id="verLine">—</b>
+      </div>
+    </aside>
+
+    <main>
+      <div class="hero">
+        <div class="tag"><i></i> Desk · ask the codebase</div>
+        <h1>Code that never leaves the cage.</h1>
+        <p>Air-gapped RAG chat against your indexed repos. Completions stay on the appliance. No cloud fallback. No telemetry.</p>
+      </div>
+      <div class="feed" id="feed"></div>
+      <div class="composer">
+        <textarea id="q" placeholder="Ask how auth works… or what the training policy says."></textarea>
+        <button class="btn" type="button" id="btnAsk">Ask</button>
+      </div>
+    </main>
+
+    <div class="rail">
+      <h2>Security probe</h2>
+      <div id="probes"></div>
+      <h2 style="margin-top:1.25rem">Citations / audit</h2>
+      <pre class="dump" id="sideDump">Connect to load readiness.</pre>
+    </div>
+  </div>
+  <div class="banner" id="banner">PHONE_HOME=0 · probe passed</div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const feed = $("feed");
+    function toast(msg) {
+      const b = $("banner");
+      b.textContent = msg;
+      b.style.display = "block";
+      setTimeout(() => { b.style.display = "none"; }, 2800);
+    }
+    function addMsg(role, text, cites) {
+      const el = document.createElement("div");
+      el.className = "msg " + (role === "user" ? "user" : "bot");
+      el.innerHTML = `<div class="who">${role === "user" ? "You" : "AirCode"}</div><div class="body"></div>`;
+      el.querySelector(".body").textContent = text;
+      if (cites && cites.length) {
+        const c = document.createElement("div");
+        c.className = "cites";
+        cites.forEach((x) => {
+          const s = document.createElement("span");
+          s.className = "cite";
+          s.textContent = x.path || x;
+          c.appendChild(s);
+        });
+        el.appendChild(c);
+      }
+      feed.appendChild(el);
+      feed.scrollTop = feed.scrollHeight;
+    }
+    async function api(path, opts = {}) {
+      const base = $("base").value.replace(/\/$/, "");
+      const headers = Object.assign(
+        { Authorization: "Bearer " + $("token").value, "Content-Type": "application/json" },
+        opts.headers || {}
+      );
+      const res = await fetch(base + path, Object.assign({}, opts, { headers }));
+      const text = await res.text();
+      let data; try { data = JSON.parse(text); } catch { data = text; }
+      if (!res.ok) throw new Error(typeof data === "string" ? data : JSON.stringify(data));
+      return data;
+    }
+    $("btnConnect").onclick = async () => {
+      try {
+        const h = await api("/health");
+        $("statusLine").textContent = h.status;
+        $("modeLine").textContent = h.network_mode + (h.demo_mock ? " · mock" : "");
+        $("verLine").textContent = h.version;
+        const r = await api("/admin/readiness");
+        $("sideDump").textContent = JSON.stringify(r, null, 2);
+        toast("Connected · phone_home=" + h.phone_home);
+        addMsg("bot", "Gateway locked. Air-gap mode. Ask anything about the indexed tree.");
+      } catch (e) {
+        $("statusLine").textContent = "error";
+        addMsg("bot", String(e));
+      }
+    };
+    $("btnIndex").onclick = async () => {
+      try {
+        const path = $("path").value.trim();
+        if (!path) throw new Error("Set an allowlisted absolute path");
+        const data = await api("/v1/rag/index-path", { method: "POST", body: JSON.stringify({ path }) });
+        toast("Indexed " + data.chunks + " chunks");
+        addMsg("bot", "Indexed " + data.documents + " docs / " + data.chunks + " chunks from " + path);
+      } catch (e) { addMsg("bot", String(e)); }
+    };
+    $("btnProbe").onclick = async () => {
+      try {
+        const data = await api("/admin/security/phone-home-probe");
+        const box = $("probes");
+        box.innerHTML = "";
+        (data.probes || []).forEach((p) => {
+          const row = document.createElement("div");
+          row.className = "probe";
+          row.innerHTML = `<span>${p.host}</span><span class="${p.blocked ? "ok" : "bad"}">${p.blocked ? "BLOCKED" : "LEAK"}</span>`;
+          box.appendChild(row);
+        });
+        $("sideDump").textContent = JSON.stringify(data, null, 2);
+        toast(data.all_blocked ? "All vendor destinations blocked" : "PROBE FAILED");
+      } catch (e) { addMsg("bot", String(e)); }
+    };
+    $("btnAsk").onclick = async () => {
+      const q = $("q").value.trim();
+      if (!q) return;
+      addMsg("user", q);
+      $("q").value = "";
+      try {
+        const data = await api("/v1/rag/chat", { method: "POST", body: JSON.stringify({ query: q, top_k: 5 }) });
+        const text = data.choices?.[0]?.message?.content || JSON.stringify(data);
+        addMsg("bot", text, data.citations || []);
+      } catch (e) { addMsg("bot", String(e)); }
+    };
+    $("q").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("btnAsk").click(); }
+    });
+  </script>
+</body>
+</html>

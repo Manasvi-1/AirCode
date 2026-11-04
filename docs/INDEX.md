@@ -1,6 +1,6 @@
 # AirCode documentation index
 
-**Version:** 2.0.0 · Repo root: [`README.md`](../README.md) · Changelog: [`CHANGELOG.md`](../CHANGELOG.md)
+**Version:** 2.1.1 · Repo root: [`README.md`](../README.md) · Changelog: [`CHANGELOG.md`](../CHANGELOG.md)
 
 ## Start here
 
@@ -36,6 +36,7 @@
 | Doc | Purpose |
 |---|---|
 | [operations/poc-runbook.md](operations/poc-runbook.md) | PoC install runbook |
+| [operations/model-packs.md](operations/model-packs.md) | Offline model packs / Ollama tether / license checks |
 | [operations/support-boundaries.md](operations/support-boundaries.md) | Support scope |
 
 ## Go-to-market
