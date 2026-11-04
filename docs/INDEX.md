@@ -1,6 +1,6 @@
 # AirCode documentation index
 
-**Version:** 2.2.0 · Repo root: [`README.md`](../README.md) · Changelog: [`CHANGELOG.md`](../CHANGELOG.md)
+**Version:** 2.2.1 · Repo root: [`README.md`](../README.md) · Changelog: [`CHANGELOG.md`](../CHANGELOG.md)
 
 ## Start here
 

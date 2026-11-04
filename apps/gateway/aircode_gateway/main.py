@@ -21,6 +21,12 @@ from aircode_gateway.config import Settings, get_settings
 from aircode_gateway.indexer import index_stats, read_documents
 from aircode_gateway.metrics import Metrics
 from aircode_gateway.mock_llm import mock_chat_completion, mock_models, mock_stream_bytes
+from aircode_gateway.offline_media import (
+    lint_repo_manifest,
+    path_allowed,
+    verify_model_pack,
+    verify_update_bundle,
+)
 from aircode_gateway.ollama_proxy import OllamaProxy
 from aircode_gateway.phonehome import DEFAULT_DENYLIST, PhoneHomeBlocked, assert_url_allowed
 from aircode_gateway.rag import RagStore
@@ -74,6 +80,24 @@ class AgentApplyRequest(BaseModel):
     path: str = Field(..., description="Relative or absolute path under allowlisted roots")
     content: str
     confirm: bool = False
+
+
+class ModelPackVerifyRequest(BaseModel):
+    pack_dir: str = Field(..., description="Absolute pack directory under media allow roots")
+    key_path: str | None = Field(default=None, description="Pinned root key (HMAC/cosign pub)")
+    require_sig: bool = True
+    allow_placeholders: bool = False
+    dry_apply: bool = Field(
+        default=False,
+        description="If true after verify ok, record audited dry-apply (no weight install)",
+    )
+
+
+class UpdateVerifyRequest(BaseModel):
+    bundle_path: str
+    sig_path: str | None = None
+    key_path: str
+    dry_apply: bool = False
 
 
 def _prompt_preview(messages: list[dict[str, Any]]) -> str:
@@ -593,8 +617,10 @@ async def admin_network(request: Request, _: str = Depends(require_token)) -> di
 async def admin_models(request: Request, _: str = Depends(require_token)) -> dict[str, Any]:
     s = _settings(request)
     manifest: dict[str, Any] | None = None
+    manifest_lint: dict[str, Any] | None = None
     if s.model_pack_manifest.exists():
         manifest = json.loads(s.model_pack_manifest.read_text(encoding="utf-8"))
+        manifest_lint = lint_repo_manifest(s.model_pack_manifest)
     runtime: dict[str, Any] | None = None
     if s.demo_mock:
         runtime = mock_models()
@@ -605,11 +631,108 @@ async def admin_models(request: Request, _: str = Depends(require_token)) -> dic
             runtime = None
     return {
         "pack_manifest": manifest,
+        "manifest_lint": manifest_lint,
         "runtime": runtime,
         "ollama_base": s.ollama_base,
         "weights_in_git": False,
         "demo_mock": s.demo_mock,
+        "media_allow_roots": [str(p) for p in s.media_roots()],
     }
+
+
+@app.post("/admin/model-packs/verify")
+async def admin_model_pack_verify(
+    body: ModelPackVerifyRequest,
+    request: Request,
+    _: str = Depends(require_token),
+) -> dict[str, Any]:
+    """Verify signed offline model pack under media allow roots. Never network."""
+    s = _settings(request)
+    pack_dir = Path(body.pack_dir)
+    roots = s.media_roots()
+    if not path_allowed(pack_dir, roots):
+        _audit(request).request(
+            action="admin.model_pack.verify",
+            status=403,
+            meta={"path": body.pack_dir, "reason": "not_allowlisted"},
+        )
+        raise HTTPException(status_code=403, detail="pack_dir not under AIRCODE_MEDIA_ALLOW_ROOTS")
+    key: Path | None = None
+    if body.key_path:
+        key = Path(body.key_path)
+        key_ok = path_allowed(key, roots) or key.parent.resolve() == pack_dir.resolve()
+        if not key_ok:
+            raise HTTPException(status_code=403, detail="key_path not under media allow roots")
+        if not key.is_file():
+            raise HTTPException(status_code=400, detail="key_path not found")
+    elif body.require_sig:
+        raise HTTPException(status_code=400, detail="key_path required when require_sig=true")
+
+    report = verify_model_pack(
+        pack_dir,
+        key=key,
+        require_sig=body.require_sig,
+        allow_placeholders=body.allow_placeholders,
+    )
+    status = 200 if report.get("ok") else 400
+    meta: dict[str, Any] = {
+        "ok": report.get("ok"),
+        "pack_dir": str(pack_dir),
+        "require_sig": body.require_sig,
+        "dry_apply": body.dry_apply,
+    }
+    if body.dry_apply and report.get("ok"):
+        meta["apply"] = "dry-run-recorded"
+        report["apply"] = {
+            "mode": "dry-run",
+            "installed": False,
+            "note": "Weights not copied; customer apply is environment-specific (see model-packs.md)",
+        }
+    _audit(request).request(action="admin.model_pack.verify", status=status, meta=meta)
+    if not report.get("ok"):
+        raise HTTPException(status_code=400, detail=report)
+    return report
+
+
+@app.post("/admin/updates/verify")
+async def admin_update_verify(
+    body: UpdateVerifyRequest,
+    request: Request,
+    _: str = Depends(require_token),
+) -> dict[str, Any]:
+    """Verify signed offline update bundle. Refuses unsigned. Never network."""
+    s = _settings(request)
+    roots = s.media_roots()
+    bundle = Path(body.bundle_path)
+    sig = Path(body.sig_path) if body.sig_path else Path(str(bundle) + ".sig")
+    key = Path(body.key_path)
+    for label, p in (("bundle", bundle), ("sig", sig), ("key", key)):
+        if not path_allowed(p, roots) and not path_allowed(p.parent, roots):
+            raise HTTPException(status_code=403, detail=f"{label} path not under media allow roots")
+        if not p.is_file():
+            raise HTTPException(status_code=400, detail=f"{label} not found: {p}")
+    if not sig.is_file():
+        _audit(request).request(
+            action="admin.update.verify",
+            status=400,
+            meta={"reason": "unsigned", "bundle": str(bundle)},
+        )
+        raise HTTPException(status_code=400, detail="refusing unsigned update (missing .sig)")
+
+    report = verify_update_bundle(bundle, sig=sig, key=key)
+    status = 200 if report.get("ok") else 400
+    meta = {"ok": report.get("ok"), "bundle": str(bundle), "dry_apply": body.dry_apply}
+    if body.dry_apply and report.get("ok"):
+        meta["apply"] = "dry-run-recorded"
+        report["apply"] = {
+            "mode": "dry-run",
+            "installed": False,
+            "note": "Extract/install is environment-specific (see airgap-updates.md)",
+        }
+    _audit(request).request(action="admin.update.verify", status=status, meta=meta)
+    if not report.get("ok"):
+        raise HTTPException(status_code=400, detail=report)
+    return report
 
 
 @app.get("/admin/seats")

@@ -121,3 +121,10 @@ AIRCODE_DEMO_MOCK=0 AIRCODE_OLLAMA_BASE=http://127.0.0.1:11434 bash scripts/poc-
 ---
 
 *Living document — update SHA/tag rows when `main` moves. Mirror: `docs/status/LIVE-STATUS.md` in-repo.*
+
+---
+
+## Update — next slice started
+
+- LIVE-STATUS merged via PR #5 → see GitHub `main`
+- Follow-up PR #6: Admin offline media verify (v2.2.1) — merge when CI green

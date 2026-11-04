@@ -155,3 +155,8 @@ python3 scripts/verify-model-pack.py --manifest models/packs/qwen25-coder-14b.ma
 ```
 
 CI runs the GPU-free fixture tests; it does **not** download models.
+
+## Admin verify (v2.2.1+)
+
+Gateway: `POST /admin/model-packs/verify` — paths under `AIRCODE_MEDIA_ALLOW_ROOTS` (defaults to index allow roots). Refuses unsigned packs. `dry_apply: true` records audit only; does **not** copy weights onto the host.
+

@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     )
     # Comma-separated absolute roots allowed for /v1/rag/index-path (empty = deny all paths)
     index_allow_roots: str = Field(default="")
+    # Offline media (USB update / model packs). Empty → reuse index_allow_roots.
+    media_allow_roots: str = Field(
+        default="",
+        description="Absolute roots for Admin update/model-pack verify paths",
+    )
     bind_host: str = Field(default="127.0.0.1")
     port: int = Field(default=8080)
     network_mode: str = Field(default="airgap")  # airgap | allowlisted_sync | dev_tether
@@ -54,6 +59,12 @@ class Settings(BaseSettings):
         if not self.index_allow_roots.strip():
             return []
         return [Path(p.strip()).resolve() for p in self.index_allow_roots.split(",") if p.strip()]
+
+    def media_roots(self) -> list[Path]:
+        raw = self.media_allow_roots.strip() or self.index_allow_roots.strip()
+        if not raw:
+            return []
+        return [Path(p.strip()).resolve() for p in raw.split(",") if p.strip()]
 
     # Deny-list of vendor telemetry / founder / marketplace hosts (never connect)
     blocked_hosts: tuple[str, ...] = Field(

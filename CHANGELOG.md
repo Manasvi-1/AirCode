@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 2.2.1 — 2026-11-04
+
+Admin offline media verify (CISO trust theater; still no weights in git).
+
+- `POST /admin/model-packs/verify` · `POST /admin/updates/verify` — allowlisted paths, refuse unsigned, optional dry-apply audit
+- Admin UI: offline media verify panel
+- `scripts/ollama-smoke.sh` — real Ollama path or clean SKIP when daemon absent
+- `AIRCODE_MEDIA_ALLOW_ROOTS` (defaults to index allow roots)
+
 ## 2.2.0 — 2026-11-04
 
 Runnable PoC stack release (still no weights in git; metal/counsel founder-owned).

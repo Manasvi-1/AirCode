@@ -120,6 +120,33 @@
     </section>
 
     <section style="grid-column: 1 / -1;">
+      <h2>Offline media (signed verify)</h2>
+      <p style="color: var(--muted); font-size: 0.85rem; margin-top: 0;">
+        Paths must sit under <code>AIRCODE_MEDIA_ALLOW_ROOTS</code> (defaults to index allow roots).
+        Never phones home. Dry-apply records audit only — does not install weights/OS.
+      </p>
+      <label for="packDir">Model pack directory</label>
+      <input id="packDir" placeholder="/media/aircode-model-pack" />
+      <label for="packKey">Root key path</label>
+      <input id="packKey" placeholder="/etc/aircode/root.pub" />
+      <div class="row">
+        <button type="button" id="btnPackVerify">Verify model pack</button>
+        <button type="button" class="secondary" id="btnPackDry">Verify + dry-apply</button>
+      </div>
+      <label for="updBundle">Update bundle (.tar)</label>
+      <input id="updBundle" placeholder="/media/aircode-update.tar" />
+      <label for="updSig">Signature (.sig)</label>
+      <input id="updSig" placeholder="/media/aircode-update.tar.sig" />
+      <label for="updKey">Root key path</label>
+      <input id="updKey" placeholder="/etc/aircode/root.pub" />
+      <div class="row">
+        <button type="button" id="btnUpdVerify">Verify update</button>
+        <button type="button" class="secondary" id="btnUpdDry">Verify + dry-apply</button>
+      </div>
+      <pre id="mediaOut"></pre>
+    </section>
+
+    <section style="grid-column: 1 / -1;">
       <h2>Audit export</h2>
       <button type="button" class="secondary" id="btnAudit">Export tail</button>
       <pre id="auditOut"></pre>
@@ -200,6 +227,39 @@
       try { show("auditOut", await api("/admin/audit/export?n=50")); }
       catch (e) { show("auditOut", String(e)); }
     };
+    async function packVerify(dry) {
+      try {
+        show("mediaOut", await api("/admin/model-packs/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            pack_dir: $("packDir").value,
+            key_path: $("packKey").value || null,
+            require_sig: true,
+            dry_apply: !!dry,
+          }),
+        }));
+      } catch (e) { show("mediaOut", String(e)); }
+    }
+    async function updVerify(dry) {
+      try {
+        const body = {
+          bundle_path: $("updBundle").value,
+          key_path: $("updKey").value,
+          dry_apply: !!dry,
+        };
+        if ($("updSig").value) body.sig_path = $("updSig").value;
+        show("mediaOut", await api("/admin/updates/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }));
+      } catch (e) { show("mediaOut", String(e)); }
+    }
+    $("btnPackVerify").onclick = () => packVerify(false);
+    $("btnPackDry").onclick = () => packVerify(true);
+    $("btnUpdVerify").onclick = () => updVerify(false);
+    $("btnUpdDry").onclick = () => updVerify(true);
   </script>
 </body>
 </html>
