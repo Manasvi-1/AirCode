@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     port: int = Field(default=8080)
     network_mode: str = Field(default="airgap")  # airgap | allowlisted_sync | dev_tether
     request_timeout_s: float = Field(default=120.0)
+    rate_limit_per_min: int = Field(default=120, description="Authenticated requests per token per minute")
+    agent_writes_enabled: bool = Field(default=True)
+    agent_max_write_bytes: int = Field(default=256_000)
 
     def allow_roots(self) -> list[Path]:
         if not self.index_allow_roots.strip():

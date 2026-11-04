@@ -11,6 +11,7 @@ Gateway exposes:
 | POST | `/v1/rag/index` | Bearer; `{documents:[{path,text}]}` |
 | POST | `/v1/rag/index-path` | Bearer; `{path}` under `AIRCODE_INDEX_ALLOW_ROOTS` |
 | POST | `/v1/rag/search` | Bearer; `{query, top_k}` |
+| POST | `/v1/agent/apply` | Bearer; `{path, content, confirm:true}` allowlisted writes only |
 | GET | `/admin/audit/export` | Bearer |
 | GET | `/admin/phone-home` | Bearer |
 | GET | `/admin/status` | Bearer |

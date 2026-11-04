@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from aircode_gateway import __version__
+from aircode_gateway.agent_policy import AgentPolicyError, apply_write, resolve_write_target
 from aircode_gateway.audit import AuditLogger
 from aircode_gateway.auth import require_token
 from aircode_gateway.config import Settings, get_settings
@@ -20,6 +21,7 @@ from aircode_gateway.indexer import index_stats, read_documents
 from aircode_gateway.ollama_proxy import OllamaProxy
 from aircode_gateway.phonehome import PhoneHomeBlocked
 from aircode_gateway.rag import RagStore
+from aircode_gateway.ratelimit import RateLimiter
 from aircode_gateway.seats import SeatStore
 
 
@@ -57,6 +59,12 @@ class SeatCreate(BaseModel):
     role: str = "developer"
 
 
+class AgentApplyRequest(BaseModel):
+    path: str = Field(..., description="Relative or absolute path under allowlisted roots")
+    content: str
+    confirm: bool = False
+
+
 def _prompt_preview(messages: list[dict[str, Any]]) -> str:
     parts = []
     for m in messages:
@@ -90,6 +98,7 @@ async def lifespan(app: FastAPI):
     )
     app.state.rag = RagStore(settings.rag_path)
     app.state.seats = SeatStore(settings.seats_path)
+    app.state.limiter = RateLimiter(limit=settings.rate_limit_per_min, window_s=60.0)
     app.state.audit.write(
         {
             "action": "gateway.start",
@@ -110,6 +119,19 @@ app = FastAPI(
     description="Local OpenAI-compatible gateway. Never phones home.",
     lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def rate_limit_middleware(request: Request, call_next):  # noqa: ANN001
+    path = request.url.path
+    if path in {"/", "/health", "/docs", "/openapi.json", "/redoc"}:
+        return await call_next(request)
+    auth = request.headers.get("authorization") or ""
+    key = auth if auth else request.client.host if request.client else "anon"
+    limiter: RateLimiter | None = getattr(request.app.state, "limiter", None)
+    if limiter is not None and not limiter.allow(key):
+        return JSONResponse({"detail": "rate limit exceeded"}, status_code=429)
+    return await call_next(request)
 
 
 def _settings(request: Request) -> Settings:
@@ -297,6 +319,39 @@ async def rag_search(
         prompt=body.query if _settings(request).audit_full_prompts else None,
     )
     return {"hits": hits}
+
+
+@app.post("/v1/agent/apply")
+async def agent_apply(
+    body: AgentApplyRequest,
+    request: Request,
+    _: str = Depends(require_token),
+) -> dict[str, Any]:
+    """Confirm-before-write file apply for Desk agent loops."""
+    settings = _settings(request)
+    if not settings.agent_writes_enabled:
+        raise HTTPException(status_code=403, detail="agent writes disabled by admin policy")
+    try:
+        target = resolve_write_target(
+            body.path,
+            allow_roots=settings.allow_roots(),
+            max_bytes=settings.agent_max_write_bytes,
+            content=body.content,
+        )
+        apply_write(path=target, content=body.content, confirm=body.confirm)
+    except AgentPolicyError as e:
+        _audit(request).request(
+            action="agent.apply",
+            status=400,
+            meta={"error": str(e), "path": body.path, "confirm": body.confirm},
+        )
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    _audit(request).request(
+        action="agent.apply",
+        status=200,
+        meta={"path": str(target), "bytes": len(body.content.encode("utf-8"))},
+    )
+    return {"ok": True, "path": str(target)}
 
 
 @app.get("/admin/audit/export")

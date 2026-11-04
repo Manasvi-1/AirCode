@@ -18,7 +18,8 @@ AirCode is a plug-and-code appliance stack: local LLM runtime (Ollama), FastAPI 
 | `image/` | Bake stubs + phone-home regression tests |
 | `models/packs` | Manifests + checksums (**weights never in git**) |
 | `docs/` | Architecture, threat model, air-gap updates |
-| `scripts/` | Sign / apply offline updates |
+| `scripts/` | Sign / verify / apply offline updates; egress-deny; index-repo |
+| `evals/` | Air-gap demo harness + coding-task stubs |
 
 ## Quick start (dev, GPU-free)
 

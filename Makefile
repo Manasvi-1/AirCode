@@ -30,6 +30,7 @@ install: venv
 test:
 	cd $(GATEWAY) && $(PYTEST) -q
 	cd image/tests && $(PYTEST) -q
+	cd evals/coding-tasks && $(PYTEST) -q
 
 lint:
 	RUFF_CACHE_DIR=/tmp/aircode-ruff-cache $(RUFF) check $(GATEWAY)/aircode_gateway $(GATEWAY)/tests image/tests

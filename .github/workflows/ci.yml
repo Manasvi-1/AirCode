@@ -36,8 +36,10 @@ jobs:
       - name: Unit tests (GPU-free)
         run: |
           set -euo pipefail
-          cd apps/gateway && pytest -q
-          cd ../../image/tests && pytest -q
+          (cd apps/gateway && pytest -q)
+          (cd image/tests && pytest -q)
+          (cd evals/coding-tasks && pytest -q)
+          python3 evals/airgap-demo.py --offline-only
 
       - name: Phone-home regression
         run: |
