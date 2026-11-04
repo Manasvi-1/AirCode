@@ -1,0 +1,16 @@
+# AirCode gitleaks config — keep allowlists tight; prefer fixing findings.
+title = "AirCode"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Docs placeholders and intentional non-secrets"
+paths = [
+  '''^\.env\.example$''',
+  '''^docs/go-to-market/icp-30-orgs\.csv$''',
+]
+regexes = [
+  '''REPLACE-WITH-YOUR-DOMAIN''',
+  '''dev-token-change-me''',
+]

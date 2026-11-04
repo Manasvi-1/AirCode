@@ -19,10 +19,15 @@
 - [ ] **Threat-model note** added/updated if this touches network, egress, export, auth, or updates  
       (link or paste short note; see `docs/threat-model.md`)
 - [ ] Never-phone-home rule respected (`docs/never-phone-home.md`) — no new vendor egress on customer paths
+- [ ] No certification claims (SOC 2 / HIPAA / ISO) introduced
 
 ## Test plan
 
 <!-- Commands or manual steps. For air-gap-sensitive changes: how you verified no unexpected egress. -->
+
+```bash
+make ci-local VENV=/tmp/aircode-venv
+```
 
 ## Risk
 

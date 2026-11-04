@@ -3,6 +3,7 @@
 venv/
 __pycache__/
 *.py[cod]
+*$py.class
 *.egg-info/
 .pytest_cache/
 .mypy_cache/
@@ -10,9 +11,11 @@ __pycache__/
 **/.ruff_cache/
 **/__pycache__/
 .coverage
+.coverage.*
 htmlcov/
 dist/
 build/
+*.egg
 
 # Local data / audit / RAG
 data/
@@ -31,24 +34,34 @@ models/packs/**/*.onnx
 # Node / desk
 node_modules/
 apps/desk/**/out/
+apps/desk/**/dist/
 
 # IDE / OS
 .DS_Store
+Thumbs.db
 .idea/
 .vscode/
 *.swp
+*.swo
+*~
 
-# Env / secrets
+# Env / secrets / keys
 .env
 .env.*
 !.env.example
 *.pem
 *.key
 cosign.key
+cosign.key.pub
+*.p12
+*.pfx
 
 # Compose overrides
 docker-compose.override.yml
 
-# SBOM artifacts
+# SBOM / release artifacts (generate locally or in CI)
 sbom*.json
 sbom*.spdx.*
+*.spdx.json
+aircode-release*.tar.gz
+*-rootfs-overlay.tgz

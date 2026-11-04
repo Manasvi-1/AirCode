@@ -2,19 +2,34 @@ Copyright (c) 2026 Manasvi Gowda P / AirCode
 
 All rights reserved.
 
-This repository contains proprietary software for the AirCode appliance
-(Gateway, Admin, image bake, update signer, branding, and support tooling).
+## Summary
 
-You may not use, copy, modify, merge, publish, distribute, sublicense, and/or
-sell copies of the proprietary portions of this software without prior written
+This repository contains **proprietary** software and documentation for the AirCode
+appliance (Gateway, Admin, image bake/harden helpers, update verifier, branding,
+support tooling, and go-to-market materials).
+
+You may not use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the proprietary portions of this software without prior written
 permission from the copyright holder.
 
-EXCEPTIONS:
-- Files under apps/desk/ that carry an explicit MIT license header may be used
-  under the MIT License terms stated in those files.
-- Documentation excerpts may be shared with design partners under NDA.
+## Exceptions
 
-Model weights are NOT distributed via this repository. Model licenses
-(Qwen, Llama, etc.) apply separately to any model packs you obtain.
+1. **Desk / Continuations with an explicit MIT header** — those individual files
+   may be used under the MIT License terms stated in those files.
+2. **Documentation excerpts** may be shared with design partners under NDA or
+   equivalent written confidentiality.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+## Models
+
+Model **weights are not distributed** via this repository. Upstream model licenses
+(Qwen, Llama, and others) apply separately to any model packs you obtain and run.
+
+## Disclaimer
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM,
+OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

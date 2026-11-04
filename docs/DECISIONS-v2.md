@@ -33,6 +33,7 @@ Everything from v1.0–v1.1, plus:
 
 - Expanded ICP CSV (30 EXAMPLE rows) + `icp-fill-guide.md`
 - `founder-hardware-path-14-day.md` — next execution window post-push
+- Repo professionalism pass (README, policies, `.github`, docs INDEX, CI gitleaks CLI)
 
 ## Marketing rule (unchanged)
 
