@@ -3,7 +3,7 @@
 **Air-gapped coding & docs AI that never phones home.**
 
 [![CI](https://github.com/Manasvi-1/AirCode/actions/workflows/ci.yml/badge.svg)](https://github.com/Manasvi-1/AirCode/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-2.1.0-0B3D2E)](VERSION)
+[![Version](https://img.shields.io/badge/version-2.1.1-0B3D2E)](VERSION)
 [![License](https://img.shields.io/badge/license-Proprietary-444444)](LICENSE)
 [![Phone home](https://img.shields.io/badge/phone%20home-disabled-1B6B4A)](docs/never-phone-home.md)
 
@@ -14,7 +14,7 @@ Private monorepo for the AirCode appliance — offline coding completions, ask-t
 
 | | |
 |---|---|
-| **Status** | Software PoC + funder pack (`v2.1.0`) |
+| **Status** | Software PoC + funder pack (`v2.1.1`) |
 | **Default stack** | Ubuntu 24.04 · Ollama · Code - OSS + Continue · LanceDB · FastAPI |
 | **Sacred rule** | [`PHONE_HOME=0`](docs/never-phone-home.md) on customer images |
 | **Decisions** | [`docs/DECISIONS-v2.md`](docs/DECISIONS-v2.md) |
@@ -46,10 +46,10 @@ Operator install notes: [`docs/INSTALL.md`](docs/INSTALL.md) · Demo narrative: 
 ## Architecture
 
 ```
-Desk (Code - OSS + Continue, telemetry off)
+Desk (Code - OSS + Continue, telemetry off) · Desk Web (static :8091)
         │  LAN · Bearer token
         ▼
-Gateway (FastAPI)  — chat · RAG · agent apply · audit · readiness
+Gateway (FastAPI)  — chat · RAG · agent apply · audit · readiness · probe
         ├── Ollama (or AIRCODE_DEMO_MOCK)
         └── LanceDB
 Admin (static) → seats · model packs · network mode · audit export
@@ -66,6 +66,7 @@ Details: [`docs/architecture.md`](docs/architecture.md) · Threat model: [`docs/
 |---|---|
 | [`apps/gateway`](apps/gateway) | FastAPI gateway: chat, RAG, audit, agent apply, readiness |
 | [`apps/desk`](apps/desk) | Continue / Desk config (telemetry off) |
+| [`apps/desk-web`](apps/desk-web) | Minimal browser Desk (offline fonts; compose `:8091`) |
 | [`apps/admin`](apps/admin) | Operator console |
 | [`docs/`](docs/INDEX.md) | Product, security, ops, go-to-market |
 | [`image/`](image/packer/README.md) | Rootfs overlay, harden/bake helpers, Packer notes |

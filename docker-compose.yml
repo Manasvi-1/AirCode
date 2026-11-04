@@ -53,6 +53,16 @@ services:
       - ./apps/admin/static:/srv:ro
     restart: unless-stopped
 
+  desk-web:
+    image: python:3.12-slim-bookworm
+    working_dir: /srv
+    command: ["python", "-m", "http.server", "8091", "--bind", "0.0.0.0"]
+    ports:
+      - "8091:8091"
+    volumes:
+      - ./apps/desk-web:/srv:ro
+    restart: unless-stopped
+
 volumes:
   aircode-audit:
   aircode-state:

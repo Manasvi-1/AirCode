@@ -22,7 +22,7 @@ from aircode_gateway.indexer import index_stats, read_documents
 from aircode_gateway.metrics import Metrics
 from aircode_gateway.mock_llm import mock_chat_completion, mock_models, mock_stream_bytes
 from aircode_gateway.ollama_proxy import OllamaProxy
-from aircode_gateway.phonehome import PhoneHomeBlocked
+from aircode_gateway.phonehome import DEFAULT_DENYLIST, PhoneHomeBlocked, assert_url_allowed
 from aircode_gateway.rag import RagStore
 from aircode_gateway.ratelimit import RateLimiter
 from aircode_gateway.readiness import software_readiness
@@ -103,6 +103,20 @@ def _format_rag_context(hits: list[dict[str, Any]]) -> str:
         text = (h.get("text") or "").strip()
         blocks.append(f"[{path}]\n{text}")
     return "\n\n---\n\n".join(blocks)
+
+
+def _citations(hits: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    out = []
+    for h in hits:
+        out.append(
+            {
+                "path": h.get("path"),
+                "chunk_id": h.get("chunk_id"),
+                "score": h.get("score"),
+                "snippet": ((h.get("text") or "")[:160]),
+            }
+        )
+    return out
 
 
 @asynccontextmanager
@@ -478,6 +492,7 @@ async def rag_chat(
             prompt=body.query if settings.audit_full_prompts else None,
         )
         data["aircode_rag_hits"] = len(hits)
+        data["citations"] = _citations(hits)
         return data
 
     payload = {
@@ -497,6 +512,7 @@ async def rag_chat(
         )
         if isinstance(data, dict):
             data["aircode_rag_hits"] = len(hits)
+            data["citations"] = _citations(hits)
         return data
     except httpx.HTTPError as e:
         raise HTTPException(status_code=502, detail=f"ollama error: {e}") from e
@@ -679,6 +695,54 @@ async def admin_readiness(request: Request, _: str = Depends(require_token)) -> 
     }
     _audit(request).request(action="admin.readiness", status=200, meta={"ok": data["software_complete"]})
     return data
+
+
+@app.get("/admin/security/phone-home-probe")
+async def phone_home_probe(request: Request, _: str = Depends(require_token)) -> dict[str, Any]:
+    """Dramatic proof: every denylist host is refused in airgap + PHONE_HOME=0."""
+    s = _settings(request)
+    probes = []
+    for host in sorted(DEFAULT_DENYLIST):
+        blocked = False
+        err = None
+        try:
+            assert_url_allowed(
+                f"https://{host}/v1",
+                phone_home=s.phone_home,
+                network_mode=s.network_mode,
+            )
+        except PhoneHomeBlocked as e:
+            blocked = True
+            err = str(e)
+        probes.append({"host": host, "blocked": blocked, "detail": err})
+    all_blocked = all(p["blocked"] for p in probes) and s.phone_home == 0
+    _audit(request).request(
+        action="admin.security.phone_home_probe",
+        status=200 if all_blocked else 409,
+        meta={"all_blocked": all_blocked, "n": len(probes)},
+    )
+    return {
+        "all_blocked": all_blocked,
+        "phone_home": s.phone_home,
+        "network_mode": s.network_mode,
+        "probes": probes,
+        "verdict": "UNREJECTABLE" if all_blocked else "FAIL",
+    }
+
+
+@app.get("/health/deep")
+async def health_deep(request: Request) -> dict[str, Any]:
+    """Unauthenticated deep health for demos (no secrets)."""
+    s = _settings(request)
+    return {
+        "status": "ok",
+        "version": __version__,
+        "phone_home": s.phone_home,
+        "network_mode": s.network_mode,
+        "demo_mock": s.demo_mock,
+        "never_phone_home": s.phone_home == 0,
+        "desk_web": True,
+    }
 
 
 @app.get("/", response_class=PlainTextResponse)

@@ -35,6 +35,7 @@ Everything from v1.0–v1.1, plus:
 - `founder-hardware-path-14-day.md` — next execution window post-push
 - Repo professionalism pass (README, policies, `.github`, docs INDEX, CI gitleaks CLI)
 - **v2.1.0** model-pack offline delivery: runbook + `verify-model-pack.py` + founder-only fetch (still no weights in git; real 14B quality remains metal-gated)
+- **v2.1.1** desk-web + gateway phone-home probe / RAG citations / `/health/deep` (offline-safe browser Desk)
 
 ## Marketing rule (unchanged)
 

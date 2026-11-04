@@ -97,6 +97,7 @@ model-pack-verify:
 phonehome-check:
 	@grep -q '"ALLOW_ANONYMOUS_TELEMETRY": false' apps/desk/continue/config.json
 	@! grep -E 'api\.openai\.com|telemetry\.continue\.dev|api\.anthropic\.com' apps/desk/continue/config.json
+	@! grep -E 'fonts\.googleapis\.com|fonts\.gstatic\.com' apps/desk-web/index.html
 	@grep -q 'PHONE_HOME=0' image/rootfs-overlay/etc/aircode/phone-home.env
 	@grep -q 'inet aircode' scripts/egress-deny.sh
 	@EGRESS_DENY_DRY_RUN=1 bash scripts/egress-deny.sh >/dev/null

@@ -36,6 +36,7 @@ REQUIRED = [
     "docs/operations/model-packs.md",
     "apps/gateway/aircode_gateway/main.py",
     "apps/desk/continue/config.json",
+    "apps/desk-web/index.html",
     "apps/admin/static/index.html",
     "scripts/demo.sh",
     "scripts/verify-update.py",

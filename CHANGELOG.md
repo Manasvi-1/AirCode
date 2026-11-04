@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 2.1.1 — 2026-11-04
+
+Desk web + gateway probe/citations patch (offline-safe).
+
+- `GET /admin/security/phone-home-probe` — denylist refuse proof for demos
+- `GET /health/deep` — unauthenticated deep health (no secrets)
+- `/v1/rag/chat` response includes structured `citations`
+- `apps/desk-web/` — minimal browser Desk (system fonts only; no required CDN)
+- Compose `desk-web` on `:8091`; proto + GPU-free tests
+
 ## 2.1.0 — 2026-11-04
 
 Offline model-pack delivery path (manifests + verify tooling; **no weights in git**).
