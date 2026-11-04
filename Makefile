@@ -28,8 +28,8 @@ install: venv
 	$(PIP) install -r $(GATEWAY)/requirements-dev.txt
 
 test:
-	cd $(GATEWAY) && ../../$(VENV)/bin/pytest -q
-	cd image/tests && ../../$(VENV)/bin/pytest -q
+	cd $(GATEWAY) && $(PYTEST) -q
+	cd image/tests && $(PYTEST) -q
 
 lint:
 	$(RUFF) check $(GATEWAY)/aircode_gateway $(GATEWAY)/tests image/tests
