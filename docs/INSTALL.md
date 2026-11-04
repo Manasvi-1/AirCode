@@ -1,0 +1,57 @@
+# AirCode v1.0 — Install (dev / PoC host)
+
+## Requirements
+
+- Linux or macOS founder machine (Ubuntu 24.04 preferred for appliance path)
+- Python 3.11+
+- Optional: Docker + Ollama + NVIDIA GPU for real inference
+
+## Quick install
+
+```bash
+cd /path/to/AirCode
+bash scripts/install-dev.sh          # venv at /tmp/aircode-venv by default
+make test VENV=/tmp/aircode-venv
+bash scripts/demo.sh                 # mock demo, no GPU
+```
+
+## Run gateway
+
+```bash
+# Mock (default in run-gateway.sh)
+bash scripts/run-gateway.sh
+
+# Real Ollama
+AIRCODE_DEMO_MOCK=0 AIRCODE_OLLAMA_BASE=http://127.0.0.1:11434 bash scripts/run-gateway.sh
+```
+
+## Docker Compose
+
+```bash
+cp .env.example .env
+# Set AIRCODE_DEMO_MOCK=1 in .env for GPU-free; or run ollama service with models pulled
+docker compose up -d --build
+```
+
+Admin static UI: `http://127.0.0.1:8090` — set gateway URL + token in the form.
+
+## Desk
+
+Copy `apps/desk/continue/config.json` → `~/.continue/config.json` (merge).  
+`ALLOW_ANONYMOUS_TELEMETRY` must remain false; `apiBase` must be the local gateway.
+
+## Air-gap hardening (PoC cage)
+
+```bash
+EGRESS_DENY_DRY_RUN=1 bash scripts/egress-deny.sh   # review
+# As root on appliance (careful): bash scripts/egress-deny.sh
+```
+
+## Updates
+
+```bash
+AIRCODE_UPDATE_DRY_RUN=1 AIRCODE_ROOT_PUBKEY=/path/to/key \
+  bash scripts/apply-update.sh /media/aircode-update.tar
+```
+
+See `docs/airgap-updates.md` and `docs/DECISIONS-v1.md`.

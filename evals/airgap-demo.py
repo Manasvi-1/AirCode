@@ -96,6 +96,15 @@ def main() -> int:
     )
     assert hits.get("hits"), hits
     print("OK rag index/search")
+    chat = api(
+        args.gateway,
+        "/v1/rag/chat",
+        args.token,
+        method="POST",
+        body={"query": "Is customer source used for training?", "top_k": 3},
+    )
+    assert chat.get("choices") or chat.get("aircode_rag_hits") is not None
+    print("OK rag chat")
     print("airgap-demo PASS")
     return 0
 

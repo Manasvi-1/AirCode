@@ -9,12 +9,13 @@ PYTEST := $(VENV)/bin/pytest
 RUFF := $(VENV)/bin/ruff
 GATEWAY := apps/gateway
 
-.PHONY: help venv install test lint fmt ci-local up down logs phonehome-check tree
+.PHONY: help venv install test lint fmt ci-local up down logs phonehome-check tree demo
 
 help:
-	@echo "AirCode targets:"
+	@echo "AirCode v1.0 targets:"
 	@echo "  make install   - create venv + install gateway deps"
-	@echo "  make test      - GPU-free unit tests (gateway + image overlay)"
+	@echo "  make test      - GPU-free unit tests"
+	@echo "  make demo      - one-command funder demo (mock, no GPU)"
 	@echo "  make lint      - ruff check"
 	@echo "  make ci-local  - install + lint + test + phonehome-check"
 	@echo "  make up / down - docker compose stack"
@@ -39,6 +40,9 @@ fmt:
 	RUFF_CACHE_DIR=/tmp/aircode-ruff-cache $(RUFF) check --fix $(GATEWAY)/aircode_gateway $(GATEWAY)/tests
 
 ci-local: install lint test phonehome-check
+
+demo:
+	bash scripts/demo.sh
 
 phonehome-check:
 	@grep -q '"ALLOW_ANONYMOUS_TELEMETRY": false' apps/desk/continue/config.json

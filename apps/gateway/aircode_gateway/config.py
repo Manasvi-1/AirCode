@@ -31,6 +31,15 @@ class Settings(BaseSettings):
     rate_limit_per_min: int = Field(default=120, description="Authenticated requests per token per minute")
     agent_writes_enabled: bool = Field(default=True)
     agent_max_write_bytes: int = Field(default=256_000)
+    demo_mock: bool = Field(
+        default=False,
+        description="When true, serve mock LLM responses (GPU-free funder demo)",
+    )
+    max_body_bytes: int = Field(default=2_000_000)
+    cors_origins: str = Field(
+        default="http://127.0.0.1:8090,http://localhost:8090",
+        description="Comma-separated Admin origins; empty disables CORS",
+    )
 
     def allow_roots(self) -> list[Path]:
         if not self.index_allow_roots.strip():

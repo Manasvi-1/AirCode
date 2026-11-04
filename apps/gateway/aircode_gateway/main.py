@@ -1,4 +1,4 @@
-"""AirCode Gateway — FastAPI entrypoint."""
+"""AirCode Gateway — FastAPI entrypoint (v1.0)."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from typing import Any
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -18,6 +19,8 @@ from aircode_gateway.audit import AuditLogger
 from aircode_gateway.auth import require_token
 from aircode_gateway.config import Settings, get_settings
 from aircode_gateway.indexer import index_stats, read_documents
+from aircode_gateway.metrics import Metrics
+from aircode_gateway.mock_llm import mock_chat_completion, mock_models, mock_stream_bytes
 from aircode_gateway.ollama_proxy import OllamaProxy
 from aircode_gateway.phonehome import PhoneHomeBlocked
 from aircode_gateway.rag import RagStore
@@ -54,6 +57,13 @@ class SearchRequest(BaseModel):
     top_k: int = 5
 
 
+class RagChatRequest(BaseModel):
+    query: str
+    model: str = "qwen2.5-coder:14b"
+    top_k: int = 5
+    stream: bool = False
+
+
 class SeatCreate(BaseModel):
     name: str
     role: str = "developer"
@@ -85,6 +95,15 @@ def _path_allowed(target: Path, roots: list[Path]) -> bool:
     return False
 
 
+def _format_rag_context(hits: list[dict[str, Any]]) -> str:
+    blocks = []
+    for h in hits:
+        path = h.get("path") or "?"
+        text = (h.get("text") or "").strip()
+        blocks.append(f"[{path}]\n{text}")
+    return "\n\n---\n\n".join(blocks)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
@@ -99,6 +118,7 @@ async def lifespan(app: FastAPI):
     app.state.rag = RagStore(settings.rag_path)
     app.state.seats = SeatStore(settings.seats_path)
     app.state.limiter = RateLimiter(limit=settings.rate_limit_per_min, window_s=60.0)
+    app.state.metrics = Metrics()
     app.state.audit.write(
         {
             "action": "gateway.start",
@@ -106,6 +126,7 @@ async def lifespan(app: FastAPI):
                 "version": __version__,
                 "network_mode": settings.network_mode,
                 "phone_home": settings.phone_home,
+                "demo_mock": settings.demo_mock,
             },
         }
     )
@@ -121,17 +142,60 @@ app = FastAPI(
 )
 
 
+def _setup_cors() -> None:
+    settings = Settings()
+    origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
+    if origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=origins,
+            allow_credentials=False,
+            allow_methods=["GET", "POST"],
+            allow_headers=["Authorization", "Content-Type"],
+        )
+
+
+_setup_cors()
+
+
 @app.middleware("http")
-async def rate_limit_middleware(request: Request, call_next):  # noqa: ANN001
+async def security_and_limits(request: Request, call_next):  # noqa: ANN001
+    # Body size guard (Content-Length when present)
+    cl = request.headers.get("content-length")
+    settings: Settings | None = getattr(request.app.state, "settings", None)
+    max_body = settings.max_body_bytes if settings else 2_000_000
+    if cl is not None:
+        try:
+            if int(cl) > max_body:
+                return JSONResponse({"detail": "request body too large"}, status_code=413)
+        except ValueError:
+            pass
+
     path = request.url.path
-    if path in {"/", "/health", "/docs", "/openapi.json", "/redoc"}:
-        return await call_next(request)
-    auth = request.headers.get("authorization") or ""
-    key = auth if auth else request.client.host if request.client else "anon"
-    limiter: RateLimiter | None = getattr(request.app.state, "limiter", None)
-    if limiter is not None and not limiter.allow(key):
-        return JSONResponse({"detail": "rate limit exceeded"}, status_code=429)
-    return await call_next(request)
+    if path not in {"/", "/health", "/docs", "/openapi.json", "/redoc"}:
+        auth = request.headers.get("authorization") or ""
+        key = auth if auth else (request.client.host if request.client else "anon")
+        limiter: RateLimiter | None = getattr(request.app.state, "limiter", None)
+        if limiter is not None and not limiter.allow(key):
+            metrics: Metrics | None = getattr(request.app.state, "metrics", None)
+            if metrics:
+                metrics.incr("errors_4xx")
+            return JSONResponse({"detail": "rate limit exceeded"}, status_code=429)
+
+    metrics = getattr(request.app.state, "metrics", None)
+    if metrics:
+        metrics.incr("requests")
+
+    response = await call_next(request)
+    response.headers["X-AirCode-Phone-Home"] = "0"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["X-Frame-Options"] = "DENY"
+    if metrics and response.status_code >= 500:
+        metrics.incr("errors_5xx")
+    elif metrics and 400 <= response.status_code < 500:
+        metrics.incr("errors_4xx")
+    return response
 
 
 def _settings(request: Request) -> Settings:
@@ -154,16 +218,25 @@ def _seats(request: Request) -> SeatStore:
     return request.app.state.seats
 
 
+def _metrics(request: Request) -> Metrics:
+    return request.app.state.metrics
+
+
 @app.get("/health")
 async def health(request: Request) -> dict[str, Any]:
     settings = _settings(request)
-    ollama_ok = await _ollama(request).health()
+    if settings.demo_mock:
+        ollama_status = "mock"
+    else:
+        ollama_ok = await _ollama(request).health()
+        ollama_status = "up" if ollama_ok else "down"
     return {
         "status": "ok",
         "version": __version__,
         "phone_home": settings.phone_home,
         "network_mode": settings.network_mode,
-        "ollama": "up" if ollama_ok else "down",
+        "demo_mock": settings.demo_mock,
+        "ollama": ollama_status,
     }
 
 
@@ -173,6 +246,11 @@ async def list_models(
     _: str = Depends(require_token),
 ) -> Any:
     audit = _audit(request)
+    settings = _settings(request)
+    if settings.demo_mock:
+        data = mock_models()
+        audit.request(action="models.list", status=200, meta={"mock": True})
+        return data
     try:
         data = await _ollama(request).list_models()
         audit.request(action="models.list", status=200)
@@ -192,9 +270,27 @@ async def chat_completions(
     _: str = Depends(require_token),
 ) -> Any:
     audit = _audit(request)
+    metrics = _metrics(request)
+    settings = _settings(request)
     prompt = _prompt_preview(body.messages)
     payload = body.model_dump(exclude_none=True)
+    metrics.incr("chat")
     try:
+        if settings.demo_mock:
+            data = mock_chat_completion(model=body.model, messages=body.messages)
+            metrics.incr("mock_replies")
+            audit.request(
+                action="chat.completions",
+                model=body.model,
+                status=200,
+                prompt=prompt,
+                meta={"messages": len(body.messages), "mock": True},
+            )
+            if body.stream:
+                content = data["choices"][0]["message"]["content"]
+                return StreamingResponse(mock_stream_bytes(content), media_type="text/event-stream")
+            return data
+
         if body.stream:
             audit.request(
                 action="chat.completions",
@@ -234,6 +330,22 @@ async def embeddings(
     _: str = Depends(require_token),
 ) -> Any:
     audit = _audit(request)
+    settings = _settings(request)
+    from aircode_gateway.rag import hash_embed
+
+    if settings.demo_mock:
+        texts = body.input if isinstance(body.input, list) else [body.input]
+        data = {
+            "object": "list",
+            "data": [
+                {"object": "embedding", "index": i, "embedding": hash_embed(t)}
+                for i, t in enumerate(texts)
+            ],
+            "model": body.model,
+            "aircode_mock": True,
+        }
+        audit.request(action="embeddings", model=body.model, status=200, meta={"mock": True})
+        return data
     try:
         data = await _ollama(request).embeddings(body.model_dump())
         audit.request(action="embeddings", model=body.model, status=200)
@@ -242,8 +354,6 @@ async def embeddings(
         audit.request(action="embeddings", model=body.model, status=403, meta={"error": str(e)})
         raise HTTPException(status_code=403, detail=str(e)) from e
     except httpx.HTTPError as e:
-        from aircode_gateway.rag import hash_embed
-
         texts = body.input if isinstance(body.input, list) else [body.input]
         data = {
             "object": "list",
@@ -270,6 +380,7 @@ async def rag_index(
     _: str = Depends(require_token),
 ) -> dict[str, Any]:
     n = _rag(request).index_documents(body.documents)
+    _metrics(request).incr("rag_index")
     _audit(request).request(
         action="rag.index",
         status=200,
@@ -297,6 +408,7 @@ async def rag_index_path(
     docs = read_documents(target, max_files=body.max_files)
     n = _rag(request).index_documents(docs)
     stats = index_stats(docs)
+    _metrics(request).incr("rag_index")
     _audit(request).request(
         action="rag.index_path",
         status=200,
@@ -312,6 +424,7 @@ async def rag_search(
     _: str = Depends(require_token),
 ) -> dict[str, Any]:
     hits = _rag(request).search(body.query, top_k=body.top_k)
+    _metrics(request).incr("rag_search")
     _audit(request).request(
         action="rag.search",
         status=200,
@@ -321,13 +434,74 @@ async def rag_search(
     return {"hits": hits}
 
 
+@app.post("/v1/rag/chat")
+async def rag_chat(
+    body: RagChatRequest,
+    request: Request,
+    _: str = Depends(require_token),
+) -> Any:
+    """Ask-the-codebase: retrieve local chunks, then chat (mock or Ollama)."""
+    settings = _settings(request)
+    hits = _rag(request).search(body.query, top_k=body.top_k)
+    _metrics(request).incr("rag_search")
+    context = _format_rag_context(hits)
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are AirCode, an air-gapped coding assistant. "
+                "Answer using only the provided repository context. Cite file paths. "
+                "Never suggest calling external APIs or phoning home."
+            ),
+        },
+        {
+            "role": "user",
+            "content": f"Context:\n{context or '(no hits)'}\n\nQuestion: {body.query}",
+        },
+    ]
+    _metrics(request).incr("chat")
+    if settings.demo_mock:
+        blocks = [f"{h.get('path')}: {(h.get('text') or '')[:80]}" for h in hits]
+        data = mock_chat_completion(model=body.model, messages=messages, context_blocks=blocks)
+        _metrics(request).incr("mock_replies")
+        _audit(request).request(
+            action="rag.chat",
+            model=body.model,
+            status=200,
+            meta={"hits": len(hits), "mock": True},
+            prompt=body.query if settings.audit_full_prompts else None,
+        )
+        data["aircode_rag_hits"] = len(hits)
+        return data
+
+    payload = {
+        "model": body.model,
+        "messages": messages,
+        "temperature": 0.2,
+        "stream": False,
+    }
+    try:
+        data = await _ollama(request).chat_completions(payload)
+        _audit(request).request(
+            action="rag.chat",
+            model=body.model,
+            status=200,
+            meta={"hits": len(hits)},
+            prompt=body.query if settings.audit_full_prompts else None,
+        )
+        if isinstance(data, dict):
+            data["aircode_rag_hits"] = len(hits)
+        return data
+    except httpx.HTTPError as e:
+        raise HTTPException(status_code=502, detail=f"ollama error: {e}") from e
+
+
 @app.post("/v1/agent/apply")
 async def agent_apply(
     body: AgentApplyRequest,
     request: Request,
     _: str = Depends(require_token),
 ) -> dict[str, Any]:
-    """Confirm-before-write file apply for Desk agent loops."""
     settings = _settings(request)
     if not settings.agent_writes_enabled:
         raise HTTPException(status_code=403, detail="agent writes disabled by admin policy")
@@ -346,6 +520,7 @@ async def agent_apply(
             meta={"error": str(e), "path": body.path, "confirm": body.confirm},
         )
         raise HTTPException(status_code=400, detail=str(e)) from e
+    _metrics(request).incr("agent_apply")
     _audit(request).request(
         action="agent.apply",
         status=200,
@@ -373,6 +548,7 @@ async def phone_home_status(request: Request, _: str = Depends(require_token)) -
         "network_mode": s.network_mode,
         "rule": "never phone home on customer images",
         "ok": s.phone_home == 0,
+        "demo_mock": s.demo_mock,
     }
 
 
@@ -398,15 +574,19 @@ async def admin_models(request: Request, _: str = Depends(require_token)) -> dic
     if s.model_pack_manifest.exists():
         manifest = json.loads(s.model_pack_manifest.read_text(encoding="utf-8"))
     runtime: dict[str, Any] | None = None
-    try:
-        runtime = await _ollama(request).list_models()
-    except (httpx.HTTPError, PhoneHomeBlocked):
-        runtime = None
+    if s.demo_mock:
+        runtime = mock_models()
+    else:
+        try:
+            runtime = await _ollama(request).list_models()
+        except (httpx.HTTPError, PhoneHomeBlocked):
+            runtime = None
     return {
         "pack_manifest": manifest,
         "runtime": runtime,
         "ollama_base": s.ollama_base,
         "weights_in_git": False,
+        "demo_mock": s.demo_mock,
     }
 
 
@@ -443,22 +623,33 @@ async def admin_deactivate_seat(
 @app.get("/admin/status")
 async def admin_status(request: Request, _: str = Depends(require_token)) -> dict[str, Any]:
     s = _settings(request)
-    ollama_ok = await _ollama(request).health()
+    if s.demo_mock:
+        ollama_status = "mock"
+    else:
+        ollama_ok = await _ollama(request).health()
+        ollama_status = "up" if ollama_ok else "down"
     seats = _seats(request).list_seats()
     return {
         "version": __version__,
         "phone_home": s.phone_home,
         "network_mode": s.network_mode,
-        "ollama": "up" if ollama_ok else "down",
+        "demo_mock": s.demo_mock,
+        "ollama": ollama_status,
         "seats_active": sum(1 for x in seats if x.get("active")),
         "audit_path": str(s.audit_path),
         "rag_path": str(s.rag_path),
+        "metrics": _metrics(request).snapshot(),
     }
+
+
+@app.get("/admin/metrics")
+async def admin_metrics(request: Request, _: str = Depends(require_token)) -> dict[str, Any]:
+    return _metrics(request).snapshot()
 
 
 @app.get("/", response_class=PlainTextResponse)
 async def root() -> str:
-    return "AirCode Gateway — local only. See /health\n"
+    return f"AirCode Gateway {__version__} — local only. See /health\n"
 
 
 def create_app(
@@ -471,6 +662,7 @@ def create_app(
     phone_home: int = 0,
     network_mode: str = "airgap",
     index_allow_roots: str = "",
+    demo_mock: bool = False,
 ) -> FastAPI:
     """Test helper: build an app with explicit settings (clears lru_cache)."""
     import os
@@ -480,6 +672,7 @@ def create_app(
     os.environ["AIRCODE_OLLAMA_BASE"] = ollama_base
     os.environ["AIRCODE_NETWORK_MODE"] = network_mode
     os.environ["AIRCODE_INDEX_ALLOW_ROOTS"] = index_allow_roots
+    os.environ["AIRCODE_DEMO_MOCK"] = "1" if demo_mock else "0"
     if audit_path:
         os.environ["AIRCODE_AUDIT_PATH"] = str(audit_path)
     if rag_path:

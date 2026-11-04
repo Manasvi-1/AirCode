@@ -19,6 +19,7 @@ services:
       AIRCODE_SEATS_PATH: /var/lib/aircode/seats.json
       AIRCODE_INDEX_ALLOW_ROOTS: ${AIRCODE_INDEX_ALLOW_ROOTS:-/data/repos}
       AIRCODE_AUDIT_FULL_PROMPTS: "0"
+      AIRCODE_DEMO_MOCK: ${AIRCODE_DEMO_MOCK:-1}
     volumes:
       - aircode-audit:/var/log/aircode
       - aircode-state:/var/lib/aircode
