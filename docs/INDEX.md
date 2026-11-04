@@ -39,6 +39,12 @@
 | [operations/model-packs.md](operations/model-packs.md) | Offline model packs / Ollama tether / license checks |
 | [operations/support-boundaries.md](operations/support-boundaries.md) | Support scope |
 
+## Status
+
+| Doc | Purpose |
+|---|---|
+| [status/LIVE-STATUS.md](status/LIVE-STATUS.md) | Founder live status — built, gaps, next slice |
+
 ## Research & continuous improvement
 
 | Doc | Purpose |

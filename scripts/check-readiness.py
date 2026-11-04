@@ -18,6 +18,7 @@ REQUIRED = [
     "docs/INSTALL.md",
     "docs/DECISIONS-v2.md",
     "docs/INDEX.md",
+    "docs/status/LIVE-STATUS.md",
     "docs/never-phone-home.md",
     "docs/threat-model.md",
     "docs/poc-one-pager.md",
