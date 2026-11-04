@@ -39,6 +39,14 @@
 | [operations/model-packs.md](operations/model-packs.md) | Offline model packs / Ollama tether / license checks |
 | [operations/support-boundaries.md](operations/support-boundaries.md) | Support scope |
 
+## Research & continuous improvement
+
+| Doc | Purpose |
+|---|---|
+| [research/README.md](research/README.md) | Pack index |
+| [research/aircode-low-cost-strength-playbook.md](research/aircode-low-cost-strength-playbook.md) | Low-cost strength playbook |
+| [research/aircode-improvement/](research/aircode-improvement/README.md) | BOM CSV + model-tier matrix |
+
 ## Go-to-market
 
 | Doc | Purpose |
