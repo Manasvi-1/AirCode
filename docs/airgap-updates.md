@@ -5,11 +5,15 @@
 3. Admin → Apply update from media → verify against **pinned root key** → reboot.
 4. Rollback: retain previous generation (N-1).
 
+Model-weight USB packs (separate from OS/app updates): [`docs/operations/model-packs.md`](operations/model-packs.md) · `scripts/verify-model-pack.py`.
+
 ## Scripts
 
 | Script | Role |
 |---|---|
 | `scripts/verify-update.py` | Offline verify (HMAC bootstrap for CI; cosign when available) |
+| `scripts/verify-model-pack.py` | Offline model-pack sha256 + optional HMAC (`pack.sig`) |
+| `scripts/fetch-model-pack.sh` | **Founder/dev_tether only** — `ollama pull` wrapper (not for customer images) |
 | `scripts/sign-release.sh` | Cosign sign-blob (founder offline key) |
 | `scripts/apply-update.sh` | Verify then apply; `AIRCODE_UPDATE_DRY_RUN=1` verify-only |
 

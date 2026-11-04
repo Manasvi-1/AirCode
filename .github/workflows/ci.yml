@@ -47,6 +47,9 @@ jobs:
           (cd evals/coding-tasks && pytest -q)
           python3 evals/airgap-demo.py --offline-only
           python3 scripts/check-readiness.py
+          python3 scripts/verify-model-pack.py
+          test -f docs/operations/model-packs.md
+          grep -q 'AIRCODE_DEV_TETHER' scripts/fetch-model-pack.sh
           bash scripts/bake-rootfs.sh /tmp/aircode-ci-overlay.tgz
           python3 packages/sbom/generate.py -o /tmp/aircode-ci-sbom.json
           DRY_RUN=1 bash scripts/harden-host.sh >/dev/null

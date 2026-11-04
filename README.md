@@ -3,7 +3,7 @@
 **Air-gapped coding & docs AI that never phones home.**
 
 [![CI](https://github.com/Manasvi-1/AirCode/actions/workflows/ci.yml/badge.svg)](https://github.com/Manasvi-1/AirCode/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-2.0.0-0B3D2E)](VERSION)
+[![Version](https://img.shields.io/badge/version-2.1.0-0B3D2E)](VERSION)
 [![License](https://img.shields.io/badge/license-Proprietary-444444)](LICENSE)
 [![Phone home](https://img.shields.io/badge/phone%20home-disabled-1B6B4A)](docs/never-phone-home.md)
 
@@ -14,7 +14,7 @@ Private monorepo for the AirCode appliance — offline coding completions, ask-t
 
 | | |
 |---|---|
-| **Status** | Software PoC + funder pack (`v2.0.0`) |
+| **Status** | Software PoC + funder pack (`v2.1.0`) |
 | **Default stack** | Ubuntu 24.04 · Ollama · Code - OSS + Continue · LanceDB · FastAPI |
 | **Sacred rule** | [`PHONE_HOME=0`](docs/never-phone-home.md) on customer images |
 | **Decisions** | [`docs/DECISIONS-v2.md`](docs/DECISIONS-v2.md) |
@@ -70,10 +70,10 @@ Details: [`docs/architecture.md`](docs/architecture.md) · Threat model: [`docs/
 | [`docs/`](docs/INDEX.md) | Product, security, ops, go-to-market |
 | [`image/`](image/packer/README.md) | Rootfs overlay, harden/bake helpers, Packer notes |
 | [`packages/`](packages/sbom/README.md) | Policy notes, proto notes, SBOM generator |
-| [`scripts/`](scripts) | Demo, bake, harden, release, verify-update, egress |
+| [`scripts/`](scripts) | Demo, bake, harden, release, verify-update, model-pack verify, egress |
 | [`fixtures/sample-repo`](fixtures/sample-repo) | Demo codebase for RAG |
 | [`evals/`](evals/coding-tasks/README.md) | Offline coding / air-gap harness |
-| [`models/packs`](models/packs/README.md) | Manifests only — **weights never in git** |
+| [`models/packs`](models/packs/README.md) | Manifests only — **weights never in git** ([runbook](docs/operations/model-packs.md)) |
 
 ---
 
