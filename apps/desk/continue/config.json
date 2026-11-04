@@ -1,0 +1,35 @@
+{
+  "ALLOW_ANONYMOUS_TELEMETRY": false,
+  "disableIndexing": false,
+  "models": [
+    {
+      "title": "AirCode Coder (local)",
+      "provider": "openai",
+      "model": "qwen2.5-coder:14b",
+      "apiBase": "http://127.0.0.1:8080/v1",
+      "apiKey": "dev-token-change-me"
+    }
+  ],
+  "tabAutocompleteModel": {
+    "title": "AirCode Completions",
+    "provider": "openai",
+    "model": "qwen2.5-coder:14b",
+    "apiBase": "http://127.0.0.1:8080/v1",
+    "apiKey": "dev-token-change-me"
+  },
+  "embeddingsProvider": {
+    "provider": "openai",
+    "model": "nomic-embed-text",
+    "apiBase": "http://127.0.0.1:8080/v1",
+    "apiKey": "dev-token-change-me"
+  },
+  "docs": [],
+  "contextProviders": [
+    { "name": "code", "params": {} },
+    { "name": "diff", "params": {} },
+    { "name": "terminal", "params": {} },
+    { "name": "problems", "params": {} },
+    { "name": "folder", "params": {} },
+    { "name": "codebase", "params": {} }
+  ]
+}

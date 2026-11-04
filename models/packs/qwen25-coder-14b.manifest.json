@@ -1,0 +1,29 @@
+{
+  "pack_id": "qwen25-coder-14b-q5",
+  "version": "2026.11.04",
+  "description": "Bootstrap coding model pack metadata — weights NOT in git",
+  "models": [
+    {
+      "name": "qwen2.5-coder:14b",
+      "role": "code_chat_completions",
+      "quant": "Q5_K_M",
+      "format": "gguf",
+      "license": "Apache-2.0 (verify upstream Qwen terms before redistribution)",
+      "sha256": "REPLACE_AFTER_DOWNLOAD",
+      "source": "customer-approved offline media or founder build machine only"
+    },
+    {
+      "name": "nomic-embed-text",
+      "role": "embeddings",
+      "quant": "default",
+      "format": "gguf",
+      "license": "verify upstream before redistribution",
+      "sha256": "REPLACE_AFTER_DOWNLOAD",
+      "source": "customer-approved offline media or founder build machine only"
+    }
+  ],
+  "notes": [
+    "Never commit weight files (*.gguf, *.safetensors, *.bin)",
+    "Verify checksums on apply; sign pack with cosign for customer USB updates"
+  ]
+}

@@ -1,0 +1,86 @@
+# AirCode CI — lint, GPU-free unit tests, gitleaks, Syft SBOM, phone-home checks
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-test:
+    name: lint-test
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install gateway deps
+        run: |
+          set -euo pipefail
+          python -m pip install -U pip
+          python -m pip install -r apps/gateway/requirements-dev.txt
+
+      - name: Ruff
+        run: ruff check apps/gateway/aircode_gateway apps/gateway/tests image/tests
+
+      - name: Unit tests (GPU-free)
+        run: |
+          set -euo pipefail
+          cd apps/gateway && pytest -q
+          cd ../../image/tests && pytest -q
+
+      - name: Phone-home regression
+        run: |
+          set -euo pipefail
+          grep -q '"ALLOW_ANONYMOUS_TELEMETRY": false' apps/desk/continue/config.json
+          if grep -E 'api\.openai\.com|telemetry\.continue\.dev|api\.anthropic\.com' apps/desk/continue/config.json; then
+            echo "Desk config must not reference vendor cloud hosts" >&2
+            exit 1
+          fi
+          grep -q 'PHONE_HOME=0' image/rootfs-overlay/etc/aircode/phone-home.env
+          grep -q 'AIRCODE_PHONE_HOME=0' image/rootfs-overlay/etc/aircode/phone-home.env
+          echo "phone-home OK"
+
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  sbom:
+    name: sbom
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Generate SBOM with Syft
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-spdx
+          path: sbom.spdx.json

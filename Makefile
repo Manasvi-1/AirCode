@@ -1,0 +1,58 @@
+# AirCode — common developer targets (GPU-free tests by default)
+
+PYTHON ?= python3
+# Prefer a venv outside Cursor Project store if the store FS blocks symlinks:
+#   make install VENV=/tmp/aircode-venv && make test VENV=/tmp/aircode-venv
+VENV ?= /tmp/aircode-venv
+PIP := $(VENV)/bin/pip
+PYTEST := $(VENV)/bin/pytest
+RUFF := $(VENV)/bin/ruff
+GATEWAY := apps/gateway
+
+.PHONY: help venv install test lint fmt ci-local up down logs phonehome-check tree
+
+help:
+	@echo "AirCode targets:"
+	@echo "  make install   - create venv + install gateway deps"
+	@echo "  make test      - GPU-free unit tests (gateway + image overlay)"
+	@echo "  make lint      - ruff check"
+	@echo "  make ci-local  - install + lint + test + phonehome-check"
+	@echo "  make up / down - docker compose stack"
+	@echo "  make phonehome-check - assert Desk/overlay never phone home"
+
+venv:
+	$(PYTHON) -m venv $(VENV)
+
+install: venv
+	$(PIP) install -U pip
+	$(PIP) install -r $(GATEWAY)/requirements-dev.txt
+
+test:
+	cd $(GATEWAY) && ../../$(VENV)/bin/pytest -q
+	cd image/tests && ../../$(VENV)/bin/pytest -q
+
+lint:
+	$(RUFF) check $(GATEWAY)/aircode_gateway $(GATEWAY)/tests image/tests
+
+fmt:
+	$(RUFF) check --fix $(GATEWAY)/aircode_gateway $(GATEWAY)/tests
+
+ci-local: install lint test phonehome-check
+
+phonehome-check:
+	@grep -q '"ALLOW_ANONYMOUS_TELEMETRY": false' apps/desk/continue/config.json
+	@! grep -E 'api\.openai\.com|telemetry\.continue\.dev|api\.anthropic\.com' apps/desk/continue/config.json
+	@grep -q 'PHONE_HOME=0' image/rootfs-overlay/etc/aircode/phone-home.env
+	@echo "phonehome-check OK"
+
+up:
+	docker compose up -d --build
+
+down:
+	docker compose down
+
+logs:
+	docker compose logs -f gateway
+
+tree:
+	@find . -path ./.git -prune -o -path './.venv' -prune -o -print | head -n 200

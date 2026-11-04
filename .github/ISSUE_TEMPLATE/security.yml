@@ -1,0 +1,20 @@
+name: Security concern
+description: Report a security issue privately — do not use public issues for vulnerabilities.
+title: "[Security] "
+labels: ["security"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not file public issues for vulnerabilities.**
+
+        Use GitHub Security Advisories on this private repo, or email the address in `SECURITY.md`.
+
+        This form is only for non-sensitive security process questions.
+  - type: textarea
+    id: question
+    attributes:
+      label: Non-sensitive question
+      description: Process or documentation question only — no exploit details.
+    validations:
+      required: true

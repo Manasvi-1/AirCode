@@ -1,0 +1,24 @@
+name: Feature
+description: Request or track a product change.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who hurts and why? Prefer design-partner evidence.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+  - type: checkboxes
+    id: guards
+    attributes:
+      label: Guards
+      options:
+        - label: Does not require phoning home
+        - label: Does not require cloud model fallback
+        - label: Threat-model impact considered (network / export / auth)

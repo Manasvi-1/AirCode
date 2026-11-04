@@ -1,0 +1,29 @@
+name: Bug
+description: Something broken in AirCode Desk, Gateway, Admin, or image.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / image tag
+      placeholder: v0.x.y or build date
+  - type: textarea
+    id: repro
+    attributes:
+      label: Repro steps
+    validations:
+      required: true
+  - type: checkboxes
+    id: airgap
+    attributes:
+      label: Environment
+      options:
+        - label: Reproduced in air-gap mode (no default route)
+        - label: Involves customer/partner source (do not paste secrets or proprietary code)

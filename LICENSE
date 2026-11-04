@@ -1,0 +1,20 @@
+Copyright (c) 2026 Manasvi Gowda P / AirCode
+
+All rights reserved.
+
+This repository contains proprietary software for the AirCode appliance
+(Gateway, Admin, image bake, update signer, branding, and support tooling).
+
+You may not use, copy, modify, merge, publish, distribute, sublicense, and/or
+sell copies of the proprietary portions of this software without prior written
+permission from the copyright holder.
+
+EXCEPTIONS:
+- Files under apps/desk/ that carry an explicit MIT license header may be used
+  under the MIT License terms stated in those files.
+- Documentation excerpts may be shared with design partners under NDA.
+
+Model weights are NOT distributed via this repository. Model licenses
+(Qwen, Llama, etc.) apply separately to any model packs you obtain.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

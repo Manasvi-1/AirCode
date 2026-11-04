@@ -1,0 +1,49 @@
+# AirCode local stack — LAN/dev only. Customer air-gap has no external pulls at runtime.
+# First `docker compose up` may pull images on founder/dev machines (dev_tether).
+# Customer appliances load images from signed offline media.
+
+services:
+  gateway:
+    build:
+      context: ./apps/gateway
+    image: aircode-gateway:0.1.0
+    ports:
+      - "8080:8080"
+    environment:
+      AIRCODE_PHONE_HOME: "0"
+      AIRCODE_NETWORK_MODE: airgap
+      AIRCODE_API_TOKEN: ${AIRCODE_API_TOKEN:-dev-token-change-me}
+      AIRCODE_OLLAMA_BASE: http://ollama:11434
+      AIRCODE_AUDIT_PATH: /var/log/aircode/audit.jsonl
+      AIRCODE_RAG_PATH: /var/lib/aircode/lancedb
+      AIRCODE_AUDIT_FULL_PROMPTS: "0"
+    volumes:
+      - aircode-audit:/var/log/aircode
+      - aircode-rag:/var/lib/aircode/lancedb
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:0.5.7
+    ports:
+      - "11434:11434"
+    volumes:
+      - aircode-ollama:/root/.ollama
+    # GPU optional — omit deploy resources for CPU/GPU-free CI smoke
+    restart: unless-stopped
+
+  admin:
+    image: python:3.12-slim-bookworm
+    working_dir: /srv
+    command: ["python", "-m", "http.server", "8090", "--bind", "0.0.0.0"]
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./apps/admin/static:/srv:ro
+    restart: unless-stopped
+
+volumes:
+  aircode-audit:
+  aircode-rag:
+  aircode-ollama:

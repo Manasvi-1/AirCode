@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>AirCode Admin</title>
+  <style>
+    :root { --bg: #0f1419; --fg: #e7ecf1; --muted: #8b9aab; --accent: #3d9a7a; }
+    body { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); margin: 0; padding: 2rem; }
+    h1 { font-weight: 600; letter-spacing: -0.02em; }
+    p { color: var(--muted); max-width: 40rem; }
+    code { background: #1a222c; padding: 0.1rem 0.35rem; border-radius: 3px; }
+    .card { border: 1px solid #243040; padding: 1rem 1.25rem; margin: 1rem 0; max-width: 40rem; }
+    .ok { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <h1>AirCode Admin</h1>
+  <p>Operator stub — seats, model packs, audit export, network mode, signed USB updates.</p>
+  <div class="card">
+    <div class="ok">PHONE_HOME=0</div>
+    <p>Never phone home. Point Desk only at the local gateway. Export audit via <code>GET /admin/audit/export</code>.</p>
+  </div>
+</body>
+</html>
