@@ -6,7 +6,7 @@ SRC="${ROOT}/apps/desk/continue/config.json"
 DEST_DIR="${CONTINUE_DIR:-${HOME}/.continue}"
 DEST="${DEST_DIR}/config.json"
 GATEWAY="${AIRCODE_GATEWAY_BASE:-http://127.0.0.1:8080/v1}"
-TOKEN="${AIRCODE_API_TOKEN:-dev-token-change-me}"
+TOKEN="${AIRCODE_API_TOKEN:-dev-token}"
 
 mkdir -p "${DEST_DIR}"
 tmp="$(mktemp)"

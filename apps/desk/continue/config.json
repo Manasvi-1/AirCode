@@ -7,7 +7,7 @@
       "provider": "openai",
       "model": "qwen2.5-coder:14b",
       "apiBase": "http://127.0.0.1:8080/v1",
-      "apiKey": "dev-token-change-me"
+      "apiKey": "dev-token"
     }
   ],
   "tabAutocompleteModel": {
@@ -15,13 +15,13 @@
     "provider": "openai",
     "model": "qwen2.5-coder:14b",
     "apiBase": "http://127.0.0.1:8080/v1",
-    "apiKey": "dev-token-change-me"
+    "apiKey": "dev-token"
   },
   "embeddingsProvider": {
     "provider": "openai",
     "model": "nomic-embed-text",
     "apiBase": "http://127.0.0.1:8080/v1",
-    "apiKey": "dev-token-change-me"
+    "apiKey": "dev-token"
   },
   "docs": [],
   "contextProviders": [

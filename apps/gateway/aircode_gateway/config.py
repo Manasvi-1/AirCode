@@ -37,8 +37,11 @@ class Settings(BaseSettings):
     )
     max_body_bytes: int = Field(default=2_000_000)
     cors_origins: str = Field(
-        default="http://127.0.0.1:8090,http://localhost:8090",
-        description="Comma-separated Admin origins; empty disables CORS",
+        default=(
+            "http://127.0.0.1:8090,http://localhost:8090,"
+            "http://127.0.0.1:8091,http://localhost:8091"
+        ),
+        description="Comma-separated Admin + Desk Web origins; empty disables CORS",
     )
     tls_cert: str = Field(default="", description="Optional PEM cert path for HTTPS")
     tls_key: str = Field(default="", description="Optional PEM key path for HTTPS")

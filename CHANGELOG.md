@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 2.2.0 — 2026-11-04
+
+Runnable PoC stack release (still no weights in git; metal/counsel founder-owned).
+
+- `scripts/poc-stack.sh` / `make poc-up` — Docker-free Gateway + Admin + Desk Web
+- `scripts/demo.sh` expanded: citations assert, phone-home probe, deep health, readiness, Admin/Desk smoke, documented real Ollama path
+- Default local token aligned to `dev-token`; CORS includes Desk Web `:8091`
+- Admin console: probe denylist + deep health actions
+- INSTALL / DEMO docs updated for end-to-end mock + Ollama paths
+
 ## 2.1.1 — 2026-11-04
 
 Desk web + gateway probe/citations patch (offline-safe).
