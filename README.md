@@ -19,6 +19,7 @@ Private monorepo for the AirCode appliance — offline coding completions, ask-t
 | **Sacred rule** | [`PHONE_HOME=0`](docs/never-phone-home.md) on customer images |
 | **Decisions** | [`docs/DECISIONS-v2.md`](docs/DECISIONS-v2.md) |
 | **Docs index** | [`docs/INDEX.md`](docs/INDEX.md) |
+| **Research** | [`docs/research/`](docs/research/README.md) — low-cost strength playbook + BOM/model-tier tables |
 
 ---
 
@@ -93,6 +94,8 @@ Details: [`docs/architecture.md`](docs/architecture.md) · Threat model: [`docs/
 Design-partner materials live under [`docs/go-to-market/`](docs/go-to-market/README.md) (pitch, discovery script, ICP list, LOI outline — **counsel before send**).  
 PoC one-pager: [`docs/poc-one-pager.md`](docs/poc-one-pager.md) · Ops runbook: [`docs/operations/poc-runbook.md`](docs/operations/poc-runbook.md)
 
+Founder research (lean BOM / model tiers): [`docs/research/`](docs/research/README.md) · playbook [`docs/research/aircode-low-cost-strength-playbook.md`](docs/research/aircode-low-cost-strength-playbook.md)
+
 ---
 
 ## Development
@@ -121,7 +124,7 @@ Contribution norms: [`CONTRIBUTING.md`](CONTRIBUTING.md) · Conduct: [`CODE_OF_C
 
 - **License:** Proprietary — all rights reserved. See [`LICENSE`](LICENSE). Desk files with an explicit MIT header remain MIT.
 - **Model weights:** not distributed in this repository; upstream model licenses apply separately.
-- **Release:** `v2.0.0` on `main`. Changelog: [`CHANGELOG.md`](CHANGELOG.md).
+- **Release:** `v2.1.1` on `main`. Changelog: [`CHANGELOG.md`](CHANGELOG.md).
 - **Not in this repo yet:** production cosign root ceremony, full ISO Packer bake on metal, counsel-reviewed contracts.
 
 ---
