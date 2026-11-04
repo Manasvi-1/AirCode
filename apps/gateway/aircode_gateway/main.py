@@ -2,22 +2,25 @@
 
 from __future__ import annotations
 
+import json
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from aircode_gateway import __version__
 from aircode_gateway.audit import AuditLogger
 from aircode_gateway.auth import require_token
 from aircode_gateway.config import Settings, get_settings
+from aircode_gateway.indexer import index_stats, read_documents
 from aircode_gateway.ollama_proxy import OllamaProxy
 from aircode_gateway.phonehome import PhoneHomeBlocked
 from aircode_gateway.rag import RagStore
+from aircode_gateway.seats import SeatStore
 
 
 class ChatCompletionRequest(BaseModel):
@@ -39,9 +42,19 @@ class IndexRequest(BaseModel):
     )
 
 
+class IndexPathRequest(BaseModel):
+    path: str = Field(..., description="Absolute path under AIRCODE_INDEX_ALLOW_ROOTS")
+    max_files: int = 2000
+
+
 class SearchRequest(BaseModel):
     query: str
     top_k: int = 5
+
+
+class SeatCreate(BaseModel):
+    name: str
+    role: str = "developer"
 
 
 def _prompt_preview(messages: list[dict[str, Any]]) -> str:
@@ -49,6 +62,19 @@ def _prompt_preview(messages: list[dict[str, Any]]) -> str:
     for m in messages:
         parts.append(f"{m.get('role', '?')}:{m.get('content', '')}")
     return "\n".join(parts)
+
+
+def _path_allowed(target: Path, roots: list[Path]) -> bool:
+    if not roots:
+        return False
+    resolved = target.resolve()
+    for root in roots:
+        try:
+            resolved.relative_to(root)
+            return True
+        except ValueError:
+            continue
+    return False
 
 
 @asynccontextmanager
@@ -63,6 +89,7 @@ async def lifespan(app: FastAPI):
         timeout_s=settings.request_timeout_s,
     )
     app.state.rag = RagStore(settings.rag_path)
+    app.state.seats = SeatStore(settings.seats_path)
     app.state.audit.write(
         {
             "action": "gateway.start",
@@ -99,6 +126,10 @@ def _ollama(request: Request) -> OllamaProxy:
 
 def _rag(request: Request) -> RagStore:
     return request.app.state.rag
+
+
+def _seats(request: Request) -> SeatStore:
+    return request.app.state.seats
 
 
 @app.get("/health")
@@ -138,19 +169,32 @@ async def chat_completions(
     request: Request,
     _: str = Depends(require_token),
 ) -> Any:
-    if body.stream:
-        raise HTTPException(status_code=400, detail="streaming not enabled in v0.1 gateway")
     audit = _audit(request)
     prompt = _prompt_preview(body.messages)
     payload = body.model_dump(exclude_none=True)
     try:
+        if body.stream:
+            audit.request(
+                action="chat.completions",
+                model=body.model,
+                status=200,
+                prompt=prompt,
+                meta={"messages": len(body.messages), "stream": True},
+            )
+
+            async def _gen():
+                async for chunk in _ollama(request).chat_completions_stream(payload):
+                    yield chunk
+
+            return StreamingResponse(_gen(), media_type="text/event-stream")
+
         data = await _ollama(request).chat_completions(payload)
         audit.request(
             action="chat.completions",
             model=body.model,
             status=200,
             prompt=prompt,
-            meta={"messages": len(body.messages)},
+            meta={"messages": len(body.messages), "stream": False},
         )
         return data
     except PhoneHomeBlocked as e:
@@ -176,7 +220,6 @@ async def embeddings(
         audit.request(action="embeddings", model=body.model, status=403, meta={"error": str(e)})
         raise HTTPException(status_code=403, detail=str(e)) from e
     except httpx.HTTPError as e:
-        # GPU-free fallback: hash embeddings via RAG helper
         from aircode_gateway.rag import hash_embed
 
         texts = body.input if isinstance(body.input, list) else [body.input]
@@ -211,6 +254,33 @@ async def rag_index(
         meta={"chunks": n, "docs": len(body.documents)},
     )
     return {"chunks": n}
+
+
+@app.post("/v1/rag/index-path")
+async def rag_index_path(
+    body: IndexPathRequest,
+    request: Request,
+    _: str = Depends(require_token),
+) -> dict[str, Any]:
+    settings = _settings(request)
+    roots = settings.allow_roots()
+    target = Path(body.path)
+    if not _path_allowed(target, roots):
+        raise HTTPException(
+            status_code=403,
+            detail="path not under AIRCODE_INDEX_ALLOW_ROOTS (set allowlist on appliance)",
+        )
+    if not target.is_dir():
+        raise HTTPException(status_code=400, detail="path must be a directory")
+    docs = read_documents(target, max_files=body.max_files)
+    n = _rag(request).index_documents(docs)
+    stats = index_stats(docs)
+    _audit(request).request(
+        action="rag.index_path",
+        status=200,
+        meta={"chunks": n, **stats, "path": str(target.resolve())},
+    )
+    return {"chunks": n, **stats}
 
 
 @app.post("/v1/rag/search")
@@ -251,6 +321,86 @@ async def phone_home_status(request: Request, _: str = Depends(require_token)) -
     }
 
 
+@app.get("/admin/network")
+async def admin_network(request: Request, _: str = Depends(require_token)) -> dict[str, Any]:
+    s = _settings(request)
+    return {
+        "mode": s.network_mode,
+        "phone_home": s.phone_home,
+        "modes": {
+            "airgap": "No default route; LAN only; signed USB updates",
+            "allowlisted_sync": "Customer proxy for signed update manifests only",
+            "dev_tether": "Founder build machines only — not shipped",
+        },
+        "egress_policy": "deny vendor/founder destinations; see docs/never-phone-home.md",
+    }
+
+
+@app.get("/admin/models")
+async def admin_models(request: Request, _: str = Depends(require_token)) -> dict[str, Any]:
+    s = _settings(request)
+    manifest: dict[str, Any] | None = None
+    if s.model_pack_manifest.exists():
+        manifest = json.loads(s.model_pack_manifest.read_text(encoding="utf-8"))
+    runtime: dict[str, Any] | None = None
+    try:
+        runtime = await _ollama(request).list_models()
+    except (httpx.HTTPError, PhoneHomeBlocked):
+        runtime = None
+    return {
+        "pack_manifest": manifest,
+        "runtime": runtime,
+        "ollama_base": s.ollama_base,
+        "weights_in_git": False,
+    }
+
+
+@app.get("/admin/seats")
+async def admin_list_seats(request: Request, _: str = Depends(require_token)) -> dict[str, Any]:
+    seats = _seats(request).list_seats()
+    return {"seats": seats, "active": sum(1 for s in seats if s.get("active"))}
+
+
+@app.post("/admin/seats")
+async def admin_add_seat(
+    body: SeatCreate,
+    request: Request,
+    _: str = Depends(require_token),
+) -> dict[str, Any]:
+    seat = _seats(request).add_seat(body.name, body.role)
+    _audit(request).request(action="admin.seats.add", status=200, meta={"id": seat["id"]})
+    return seat
+
+
+@app.post("/admin/seats/{seat_id}/deactivate")
+async def admin_deactivate_seat(
+    seat_id: str,
+    request: Request,
+    _: str = Depends(require_token),
+) -> dict[str, Any]:
+    ok = _seats(request).deactivate(seat_id)
+    if not ok:
+        raise HTTPException(status_code=404, detail="seat not found")
+    _audit(request).request(action="admin.seats.deactivate", status=200, meta={"id": seat_id})
+    return {"ok": True, "id": seat_id}
+
+
+@app.get("/admin/status")
+async def admin_status(request: Request, _: str = Depends(require_token)) -> dict[str, Any]:
+    s = _settings(request)
+    ollama_ok = await _ollama(request).health()
+    seats = _seats(request).list_seats()
+    return {
+        "version": __version__,
+        "phone_home": s.phone_home,
+        "network_mode": s.network_mode,
+        "ollama": "up" if ollama_ok else "down",
+        "seats_active": sum(1 for x in seats if x.get("active")),
+        "audit_path": str(s.audit_path),
+        "rag_path": str(s.rag_path),
+    }
+
+
 @app.get("/", response_class=PlainTextResponse)
 async def root() -> str:
     return "AirCode Gateway — local only. See /health\n"
@@ -260,10 +410,12 @@ def create_app(
     *,
     audit_path: Path | None = None,
     rag_path: Path | None = None,
+    seats_path: Path | None = None,
     api_token: str = "test-token",
     ollama_base: str = "http://127.0.0.1:11434",
     phone_home: int = 0,
     network_mode: str = "airgap",
+    index_allow_roots: str = "",
 ) -> FastAPI:
     """Test helper: build an app with explicit settings (clears lru_cache)."""
     import os
@@ -272,9 +424,12 @@ def create_app(
     os.environ["AIRCODE_API_TOKEN"] = api_token
     os.environ["AIRCODE_OLLAMA_BASE"] = ollama_base
     os.environ["AIRCODE_NETWORK_MODE"] = network_mode
+    os.environ["AIRCODE_INDEX_ALLOW_ROOTS"] = index_allow_roots
     if audit_path:
         os.environ["AIRCODE_AUDIT_PATH"] = str(audit_path)
     if rag_path:
         os.environ["AIRCODE_RAG_PATH"] = str(rag_path)
+    if seats_path:
+        os.environ["AIRCODE_SEATS_PATH"] = str(seats_path)
     get_settings.cache_clear()
     return app

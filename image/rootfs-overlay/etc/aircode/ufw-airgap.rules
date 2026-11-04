@@ -1,0 +1,11 @@
+# Reference UFW posture for customer air-gap images (document + bake notes).
+# Prefer scripts/egress-deny.sh (nftables) on appliance apply.
+#
+# default deny incoming
+# default deny outgoing
+# default deny routed
+# allow in on lo
+# allow out on lo
+# allow in proto tcp to any port 8080  # gateway
+# allow in proto tcp to any port 8090  # admin
+# # no allow out to public internet in airgap mode

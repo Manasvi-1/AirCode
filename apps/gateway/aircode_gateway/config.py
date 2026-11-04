@@ -18,10 +18,21 @@ class Settings(BaseSettings):
     audit_path: Path = Field(default=Path("/tmp/aircode-audit.jsonl"))
     audit_full_prompts: bool = Field(default=False)
     rag_path: Path = Field(default=Path("/tmp/aircode-lancedb"))
+    seats_path: Path = Field(default=Path("/tmp/aircode-seats.json"))
+    model_pack_manifest: Path = Field(
+        default=Path(__file__).resolve().parents[3] / "models" / "packs" / "qwen25-coder-14b.manifest.json"
+    )
+    # Comma-separated absolute roots allowed for /v1/rag/index-path (empty = deny all paths)
+    index_allow_roots: str = Field(default="")
     bind_host: str = Field(default="127.0.0.1")
     port: int = Field(default=8080)
     network_mode: str = Field(default="airgap")  # airgap | allowlisted_sync | dev_tether
     request_timeout_s: float = Field(default=120.0)
+
+    def allow_roots(self) -> list[Path]:
+        if not self.index_allow_roots.strip():
+            return []
+        return [Path(p.strip()).resolve() for p in self.index_allow_roots.split(",") if p.strip()]
 
     # Deny-list of vendor telemetry / founder / marketplace hosts (never connect)
     blocked_hosts: tuple[str, ...] = Field(

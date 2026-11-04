@@ -16,10 +16,13 @@ services:
       AIRCODE_OLLAMA_BASE: http://ollama:11434
       AIRCODE_AUDIT_PATH: /var/log/aircode/audit.jsonl
       AIRCODE_RAG_PATH: /var/lib/aircode/lancedb
+      AIRCODE_SEATS_PATH: /var/lib/aircode/seats.json
+      AIRCODE_INDEX_ALLOW_ROOTS: ${AIRCODE_INDEX_ALLOW_ROOTS:-/data/repos}
       AIRCODE_AUDIT_FULL_PROMPTS: "0"
     volumes:
       - aircode-audit:/var/log/aircode
-      - aircode-rag:/var/lib/aircode/lancedb
+      - aircode-state:/var/lib/aircode
+      - ${AIRCODE_HOST_REPOS:-./}:/data/repos:ro
     depends_on:
       - ollama
     restart: unless-stopped
@@ -45,5 +48,5 @@ services:
 
 volumes:
   aircode-audit:
-  aircode-rag:
+  aircode-state:
   aircode-ollama:

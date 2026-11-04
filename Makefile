@@ -32,10 +32,10 @@ test:
 	cd image/tests && $(PYTEST) -q
 
 lint:
-	$(RUFF) check $(GATEWAY)/aircode_gateway $(GATEWAY)/tests image/tests
+	RUFF_CACHE_DIR=/tmp/aircode-ruff-cache $(RUFF) check $(GATEWAY)/aircode_gateway $(GATEWAY)/tests image/tests
 
 fmt:
-	$(RUFF) check --fix $(GATEWAY)/aircode_gateway $(GATEWAY)/tests
+	RUFF_CACHE_DIR=/tmp/aircode-ruff-cache $(RUFF) check --fix $(GATEWAY)/aircode_gateway $(GATEWAY)/tests
 
 ci-local: install lint test phonehome-check
 
@@ -43,6 +43,8 @@ phonehome-check:
 	@grep -q '"ALLOW_ANONYMOUS_TELEMETRY": false' apps/desk/continue/config.json
 	@! grep -E 'api\.openai\.com|telemetry\.continue\.dev|api\.anthropic\.com' apps/desk/continue/config.json
 	@grep -q 'PHONE_HOME=0' image/rootfs-overlay/etc/aircode/phone-home.env
+	@grep -q 'inet aircode' scripts/egress-deny.sh
+	@EGRESS_DENY_DRY_RUN=1 bash scripts/egress-deny.sh >/dev/null
 	@echo "phonehome-check OK"
 
 up:

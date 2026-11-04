@@ -4,21 +4,174 @@
   <meta charset="utf-8" />
   <title>AirCode Admin</title>
   <style>
-    :root { --bg: #0f1419; --fg: #e7ecf1; --muted: #8b9aab; --accent: #3d9a7a; }
-    body { font-family: "IBM Plex Sans", "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); margin: 0; padding: 2rem; }
-    h1 { font-weight: 600; letter-spacing: -0.02em; }
-    p { color: var(--muted); max-width: 40rem; }
-    code { background: #1a222c; padding: 0.1rem 0.35rem; border-radius: 3px; }
-    .card { border: 1px solid #243040; padding: 1rem 1.25rem; margin: 1rem 0; max-width: 40rem; }
+    :root {
+      --bg: #0f1419;
+      --panel: #161d26;
+      --fg: #e7ecf1;
+      --muted: #8b9aab;
+      --accent: #3d9a7a;
+      --warn: #c4a35a;
+      --line: #243040;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #1a2a33 0%, transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, #1a2430 0%, transparent 50%),
+        var(--bg);
+      color: var(--fg);
+      margin: 0;
+      min-height: 100vh;
+      padding: 2rem clamp(1rem, 4vw, 3rem);
+    }
+    h1 { font-weight: 600; letter-spacing: -0.03em; margin: 0 0 0.35rem; font-size: clamp(1.8rem, 3vw, 2.4rem); }
+    .tag { color: var(--accent); font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; }
+    p.lead { color: var(--muted); max-width: 40rem; margin-top: 0.5rem; }
+    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 1.75rem; }
+    section {
+      background: color-mix(in srgb, var(--panel) 92%, transparent);
+      border: 1px solid var(--line);
+      padding: 1rem 1.15rem;
+      border-radius: 6px;
+    }
+    section h2 { font-size: 0.95rem; margin: 0 0 0.75rem; font-weight: 600; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.25rem; }
+    input {
+      width: 100%;
+      background: #0c1117;
+      border: 1px solid var(--line);
+      color: var(--fg);
+      padding: 0.45rem 0.55rem;
+      border-radius: 4px;
+      margin-bottom: 0.6rem;
+    }
+    button {
+      background: var(--accent);
+      color: #04140f;
+      border: 0;
+      padding: 0.45rem 0.8rem;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+    pre {
+      background: #0c1117;
+      border: 1px solid var(--line);
+      padding: 0.75rem;
+      overflow: auto;
+      max-height: 220px;
+      font-size: 0.75rem;
+      border-radius: 4px;
+    }
     .ok { color: var(--accent); }
+    .warn { color: var(--warn); }
+    .row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
   </style>
 </head>
 <body>
-  <h1>AirCode Admin</h1>
-  <p>Operator stub — seats, model packs, audit export, network mode, signed USB updates.</p>
-  <div class="card">
-    <div class="ok">PHONE_HOME=0</div>
-    <p>Never phone home. Point Desk only at the local gateway. Export audit via <code>GET /admin/audit/export</code>.</p>
+  <div class="tag">AirCode Admin</div>
+  <h1>Appliance console</h1>
+  <p class="lead">Seats, model pack status, network mode, audit export — LAN only. Never phones home.</p>
+
+  <div class="grid">
+    <section>
+      <h2>Connection</h2>
+      <label for="base">Gateway base URL</label>
+      <input id="base" value="http://127.0.0.1:8080" />
+      <label for="token">API token</label>
+      <input id="token" type="password" value="dev-token-change-me" />
+      <div class="row">
+        <button type="button" id="btnStatus">Refresh status</button>
+      </div>
+      <pre id="statusOut">Click refresh.</pre>
+    </section>
+
+    <section>
+      <h2>Phone-home / network</h2>
+      <div class="row">
+        <button type="button" class="secondary" id="btnPhone">Phone-home</button>
+        <button type="button" class="secondary" id="btnNet">Network</button>
+      </div>
+      <pre id="netOut"></pre>
+    </section>
+
+    <section>
+      <h2>Models</h2>
+      <button type="button" class="secondary" id="btnModels">Load pack + runtime</button>
+      <pre id="modelsOut"></pre>
+    </section>
+
+    <section>
+      <h2>Seats</h2>
+      <label for="seatName">Name</label>
+      <input id="seatName" placeholder="Engineer name" />
+      <div class="row">
+        <button type="button" id="btnAddSeat">Add seat</button>
+        <button type="button" class="secondary" id="btnListSeats">List seats</button>
+      </div>
+      <pre id="seatsOut"></pre>
+    </section>
+
+    <section style="grid-column: 1 / -1;">
+      <h2>Audit export</h2>
+      <button type="button" class="secondary" id="btnAudit">Export tail</button>
+      <pre id="auditOut"></pre>
+    </section>
   </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    async function api(path, opts = {}) {
+      const base = $("base").value.replace(/\/$/, "");
+      const headers = Object.assign(
+        { Authorization: "Bearer " + $("token").value },
+        opts.headers || {}
+      );
+      const res = await fetch(base + path, Object.assign({}, opts, { headers }));
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { data = text; }
+      if (!res.ok) throw new Error(typeof data === "string" ? data : JSON.stringify(data));
+      return data;
+    }
+    function show(el, data) {
+      $(el).textContent = typeof data === "string" ? data : JSON.stringify(data, null, 2);
+    }
+    $("btnStatus").onclick = async () => {
+      try { show("statusOut", await api("/admin/status")); }
+      catch (e) { show("statusOut", String(e)); }
+    };
+    $("btnPhone").onclick = async () => {
+      try { show("netOut", await api("/admin/phone-home")); }
+      catch (e) { show("netOut", String(e)); }
+    };
+    $("btnNet").onclick = async () => {
+      try { show("netOut", await api("/admin/network")); }
+      catch (e) { show("netOut", String(e)); }
+    };
+    $("btnModels").onclick = async () => {
+      try { show("modelsOut", await api("/admin/models")); }
+      catch (e) { show("modelsOut", String(e)); }
+    };
+    $("btnListSeats").onclick = async () => {
+      try { show("seatsOut", await api("/admin/seats")); }
+      catch (e) { show("seatsOut", String(e)); }
+    };
+    $("btnAddSeat").onclick = async () => {
+      try {
+        show("seatsOut", await api("/admin/seats", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: $("seatName").value || "unnamed", role: "developer" }),
+        }));
+      } catch (e) { show("seatsOut", String(e)); }
+    };
+    $("btnAudit").onclick = async () => {
+      try { show("auditOut", await api("/admin/audit/export?n=50")); }
+      catch (e) { show("auditOut", String(e)); }
+    };
+  </script>
 </body>
 </html>

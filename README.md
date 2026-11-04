@@ -23,14 +23,9 @@ AirCode is a plug-and-code appliance stack: local LLM runtime (Ollama), FastAPI 
 ## Quick start (dev, GPU-free)
 
 ```bash
-# From repo root
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r apps/gateway/requirements.txt
-pip install -r apps/gateway/requirements-dev.txt
-
-# Unit tests (no GPU, no Ollama required)
-make test
+# From repo root (venv outside Project store if symlinks fail)
+make install VENV=/tmp/aircode-venv
+make test VENV=/tmp/aircode-venv
 
 # Run gateway against a mock/local Ollama (optional)
 export AIRCODE_OLLAMA_BASE=http://127.0.0.1:11434
