@@ -2,7 +2,7 @@
 
 **Tagline:** Air-gapped coding & docs AI that never phones home.  
 **Audience:** Eng lead + CISO / InfoSec  
-**Status:** v1.0 software PoC offer — not a certification claim  
+**Status:** v2.0 software PoC offer — not a certification claim  
 
 ---
 

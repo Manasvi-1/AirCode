@@ -1,8 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- GitHub: `Manasvi-1/AirCode` `main` + tag `v2.0.0` @ `a8cb566`
+- ICP: 30 EXAMPLE fill rows + `icp-fill-guide.md`
+- `founder-hardware-path-14-day.md` — post-v2 execution checklist (no lawyer/metal required to start)
+- Repo professionalism pass: README hero/badges/quickstart, CONTRIBUTING, CODE_OF_CONDUCT,
+  SECURITY/LICENSE polish, docs INDEX, `.editorconfig` / `.gitattributes` / `.gitleaks.toml`,
+  Dependabot, CI gitleaks via CLI (contents:read), single `.github/CODEOWNERS`
+
 ## 2.0.0 — 2026-11-05
 
-Complete software PoC + funder release (still no GitHub push / no metal).
+Complete software PoC + funder release (metal / counsel still founder-owned).
 
 - Go-to-market pack: pitch, LOI, discovery, ICP CSV, demo video script, funder checklist
 - Security pack v2: questionnaire, data handling, IR outline, air-gap proof template

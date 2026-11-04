@@ -1,5 +1,5 @@
 name: Feature
-description: Request or track a product change.
+description: Propose a product or docs improvement for AirCode.
 title: "[Feature] "
 labels: ["enhancement"]
 body:
@@ -7,18 +7,34 @@ body:
     id: problem
     attributes:
       label: Problem
-      description: Who hurts and why? Prefer design-partner evidence.
+      description: Who hurts and when? Prefer design-partner evidence over speculation.
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
       label: Proposal
-  - type: checkboxes
-    id: guards
+      description: What should change? Keep scope small enough for a PoC cycle.
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
     attributes:
-      label: Guards
+      label: Primary surface
       options:
-        - label: Does not require phoning home
-        - label: Does not require cloud model fallback
-        - label: Threat-model impact considered (network / export / auth)
+        - Desk UX
+        - Gateway / RAG / agent
+        - Admin / audit
+        - Image / updates / signing
+        - Security / compliance docs
+        - Go-to-market / ops
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints acknowledged
+      options:
+        - label: Never-phone-home rule must hold on customer paths
+        - label: No certification claims without attestation
+        - label: Does not require custom silicon

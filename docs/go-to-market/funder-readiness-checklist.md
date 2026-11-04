@@ -30,4 +30,4 @@ Mark when true. Software items are gated by `scripts/check-readiness.py`.
 
 ## Distribution
 - [x] Local monorepo tagged release
-- [ ] Private GitHub `Manasvi-1/AirCode` push (App grant)
+- [x] Private GitHub `Manasvi-1/AirCode` — `main` + tag `v2.0.0` @ `a8cb566`

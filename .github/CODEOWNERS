@@ -1,12 +1,14 @@
-# AirCode CODEOWNERS — replace @Manasvi-1 with your handle before use.
-# Both /.github/CODEOWNERS and /CODEOWNERS should match.
+# AirCode CODEOWNERS — GitHub uses .github/CODEOWNERS
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 
 *                         @Manasvi-1
 
 /image/                   @Manasvi-1
 /apps/gateway/            @Manasvi-1
 /scripts/sign-release.sh  @Manasvi-1
+/scripts/verify-update.py @Manasvi-1
 /.github/workflows/       @Manasvi-1
 /docs/threat-model.md     @Manasvi-1
 /docs/never-phone-home.md @Manasvi-1
 /SECURITY.md              @Manasvi-1
+/LICENSE                  @Manasvi-1

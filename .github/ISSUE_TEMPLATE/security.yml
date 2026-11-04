@@ -1,5 +1,5 @@
-name: Security concern
-description: Report a security issue privately — do not use public issues for vulnerabilities.
+name: Security process question
+description: Non-sensitive security process or documentation question only — not for vulnerabilities.
 title: "[Security] "
 labels: ["security"]
 body:
@@ -8,13 +8,14 @@ body:
       value: |
         **Do not file public issues for vulnerabilities.**
 
-        Use GitHub Security Advisories on this private repo, or email the address in `SECURITY.md`.
+        Use [GitHub Security Advisories](https://github.com/Manasvi-1/AirCode/security/advisories/new)
+        or the contact in [`SECURITY.md`](../../SECURITY.md).
 
-        This form is only for non-sensitive security process questions.
+        This form is only for non-sensitive security **process** questions.
   - type: textarea
     id: question
     attributes:
       label: Non-sensitive question
-      description: Process or documentation question only — no exploit details.
+      description: Process or documentation question only — no exploit details, no customer data.
     validations:
       required: true

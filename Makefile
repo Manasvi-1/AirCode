@@ -1,21 +1,51 @@
-# AirCode — common developer targets (GPU-free tests by default)
-
-PYTHON ?= python3
+# AirCode — developer targets (GPU-free tests by default)
+#
+#   make help
+#   make install test demo ci-local VENV=/tmp/aircode-venv
+#
 # Prefer a venv outside Cursor Project store if the store FS blocks symlinks:
 #   make install VENV=/tmp/aircode-venv && make test VENV=/tmp/aircode-venv
+
+PYTHON ?= python3
 VENV ?= /tmp/aircode-venv
 PIP := $(VENV)/bin/pip
 PYTEST := $(VENV)/bin/pytest
 RUFF := $(VENV)/bin/ruff
 GATEWAY := apps/gateway
 
-.PHONY: help venv install test lint fmt ci-local up down logs phonehome-check tree demo bake sbom harden readiness release
+.DEFAULT_GOAL := help
+
+.PHONY: help venv install test lint fmt ci-local up down logs phonehome-check tree demo bake sbom harden readiness release version
 
 help:
-	@echo "AirCode v2.0 targets:"
-	@echo "  make install / test / demo / ci-local"
-	@echo "  make bake / sbom / harden / readiness / release"
-	@echo "  make up / down / phonehome-check / lint"
+	@echo "AirCode $$(cat VERSION 2>/dev/null || echo '?') — common targets"
+	@echo ""
+	@echo "  Setup & quality"
+	@echo "    make install          Create venv + install gateway dev deps"
+	@echo "    make test             GPU-free unit tests (gateway, image, evals)"
+	@echo "    make lint / fmt       Ruff check / auto-fix"
+	@echo "    make ci-local         install + lint + test + phonehome + readiness"
+	@echo ""
+	@echo "  Demo & release"
+	@echo "    make demo             scripts/demo.sh (AIRCODE_DEMO_MOCK)"
+	@echo "    make readiness        scripts/check-readiness.py"
+	@echo "    make bake             Rootfs overlay tarball"
+	@echo "    make sbom             Offline SPDX SBOM (no Syft required)"
+	@echo "    make harden           Host harden dry-run"
+	@echo "    make release          Offline software release tarball"
+	@echo "    make phonehome-check  Never-phone-home regressions"
+	@echo ""
+	@echo "  Compose"
+	@echo "    make up / down / logs Docker Compose gateway stack"
+	@echo ""
+	@echo "  Misc"
+	@echo "    make version          Print VERSION"
+	@echo "    make tree             Show top of repo tree"
+	@echo ""
+	@echo "Override venv:  make test VENV=/tmp/aircode-venv"
+
+version:
+	@cat VERSION
 
 venv:
 	$(PYTHON) -m venv $(VENV)
@@ -73,4 +103,4 @@ logs:
 	docker compose logs -f gateway
 
 tree:
-	@find . -path ./.git -prune -o -path './.venv' -prune -o -print | head -n 200
+	@find . -path ./.git -prune -o -path './.venv' -prune -o -path '*/__pycache__' -prune -o -path '*/.ruff_cache' -prune -o -print | head -n 200
