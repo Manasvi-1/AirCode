@@ -1,4 +1,4 @@
-# AirCode v1.0 — Demo Script (~10–12 min)
+# AirCode v2.0 — Demo Script (~10–12 min)
 
 **Mode:** Funder / design-partner software demo  
 **Default:** GPU-free mock (`AIRCODE_DEMO_MOCK=1`). Swap to real Ollama when hardware is ready.

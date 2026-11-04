@@ -1,0 +1,34 @@
+# AirCode v2.0 — Complete software PoC release
+
+**Date:** 2026-11-05 (Asia/Calcutta)  
+**Decider:** Manasvi (max-ability finish; no questions)
+
+## Version choice
+
+**v2.0.0** = coherent “first PoC customer + funder demo” software release.  
+Includes all prior gateway/appliance kit work **plus** go-to-market pack, security questionnaire pack, operations runbooks, release tarball builder, and automated readiness gate.
+
+## In scope (delivered as software in store)
+
+Everything from v1.0–v1.1, plus:
+
+- GTM: pitch, LOI outline, discovery script, ICP CSV, demo video script, funder checklist  
+- Security: expanded questionnaire, data handling, incident response outline, air-gap proof template  
+- Ops: PoC install runbook, support boundaries, release packaging script  
+- Product: `/admin/readiness`, release smoke eval, docs index  
+
+## Explicit leftovers (cannot fake in this environment)
+
+| Leftover | Needs |
+|---|---|
+| Push to `Manasvi-1/AirCode` | GitHub App grant / ConnectScm working for that repo |
+| Real 14B inference quality on partner metal | GPU workstation + Ollama model pull |
+| Full Ubuntu ISO Packer bake | Founder build host + ISO |
+| Production cosign root key | Offline ceremony / YubiKey |
+| Entity, MSA, counsel-reviewed LOI | Licensed lawyer / CA |
+| SOC 2 / HIPAA / ISO claims | Auditor — never claim until true |
+| Paid design-partner cage install | Travel + hardware BOM |
+
+## Marketing rule (unchanged)
+
+Say “designed for air-gapped and regulated environments.” Never claim certifications you do not have.

@@ -11,7 +11,10 @@ if [[ ! -x "${VENV}/bin/pytest" ]]; then
   bash "${ROOT}/scripts/install-dev.sh"
 fi
 
-echo "== AirCode v1 demo =="
+echo "== AirCode v2 demo =="
+echo "0) Software readiness"
+python3 "${ROOT}/scripts/check-readiness.py"
+
 echo "1) Unit tests"
 make -C "${ROOT}" test VENV="${VENV}"
 

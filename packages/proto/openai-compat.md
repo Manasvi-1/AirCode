@@ -17,6 +17,8 @@ Gateway exposes:
 | GET | `/admin/phone-home` | Bearer |
 | GET | `/admin/status` | Bearer |
 | GET | `/admin/metrics` | Bearer |
+| GET | `/admin/readiness` | Bearer — software PoC/funder gate |
+| GET | `/admin/policy` | Bearer |
 | GET | `/admin/network` | Bearer |
 | GET | `/admin/models` | Bearer |
 | GET/POST | `/admin/seats` | Bearer |

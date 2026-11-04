@@ -85,6 +85,7 @@
       <div class="row">
         <button type="button" id="btnStatus">Refresh status</button>
         <button type="button" class="secondary" id="btnPolicy">Policy</button>
+        <button type="button" class="secondary" id="btnReady">Readiness</button>
       </div>
       <pre id="statusOut">Click refresh.</pre>
     </section>
@@ -147,6 +148,10 @@
     };
     $("btnPolicy").onclick = async () => {
       try { show("statusOut", await api("/admin/policy")); }
+      catch (e) { show("statusOut", String(e)); }
+    };
+    $("btnReady").onclick = async () => {
+      try { show("statusOut", await api("/admin/readiness")); }
       catch (e) { show("statusOut", String(e)); }
     };
     $("btnPhone").onclick = async () => {

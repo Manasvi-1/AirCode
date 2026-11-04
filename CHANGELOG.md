@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.0 — 2026-11-05
+
+Complete software PoC + funder release (still no GitHub push / no metal).
+
+- Go-to-market pack: pitch, LOI, discovery, ICP CSV, demo video script, funder checklist
+- Security pack v2: questionnaire, data handling, IR outline, air-gap proof template
+- Ops: PoC runbook, support boundaries, docs INDEX
+- `/admin/readiness`, `scripts/check-readiness.py`, `scripts/make-release.sh`
+- DECISIONS-v2; tag v2.0.0
+
 ## 1.1.0 — 2026-11-05
 
 Full software appliance kit (still no GitHub push / no physical ISO bake on agent).

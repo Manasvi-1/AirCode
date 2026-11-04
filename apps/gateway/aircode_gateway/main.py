@@ -25,6 +25,7 @@ from aircode_gateway.ollama_proxy import OllamaProxy
 from aircode_gateway.phonehome import PhoneHomeBlocked
 from aircode_gateway.rag import RagStore
 from aircode_gateway.ratelimit import RateLimiter
+from aircode_gateway.readiness import software_readiness
 from aircode_gateway.seats import SeatStore
 
 
@@ -664,6 +665,20 @@ async def admin_policy(request: Request, _: str = Depends(require_token)) -> dic
         "rate_limit_per_min": s.rate_limit_per_min,
         "tls_configured": bool(s.tls_cert and s.tls_key),
     }
+
+
+@app.get("/admin/readiness")
+async def admin_readiness(request: Request, _: str = Depends(require_token)) -> dict[str, Any]:
+    """Software PoC/funder readiness (not hardware certification)."""
+    data = software_readiness()
+    data["runtime"] = {
+        "phone_home": _settings(request).phone_home,
+        "network_mode": _settings(request).network_mode,
+        "demo_mock": _settings(request).demo_mock,
+        "metrics": _metrics(request).snapshot(),
+    }
+    _audit(request).request(action="admin.readiness", status=200, meta={"ok": data["software_complete"]})
+    return data
 
 
 @app.get("/", response_class=PlainTextResponse)
