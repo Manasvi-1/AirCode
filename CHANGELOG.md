@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 2.3.0 — 2026-11-11
+
+Portfolio / PoC wrap — no new product surface.
+
+- README polished for honest pre-production portfolio read
+- `docs/status/PORTFOLIO-WRAP.md` — shipped vs deferred + GitHub About text
+- Tag `v2.3.0-portfolio` on release tip
+
 ## 2.2.1 — 2026-11-04
 
 Admin offline media verify (CISO trust theater; still no weights in git).

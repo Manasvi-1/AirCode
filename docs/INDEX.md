@@ -1,11 +1,12 @@
 # AirCode documentation index
 
-**Version:** 2.2.1 · Repo root: [`README.md`](../README.md) · Changelog: [`CHANGELOG.md`](../CHANGELOG.md)
+**Version:** 2.3.0 · Repo root: [`README.md`](../README.md) · Changelog: [`CHANGELOG.md`](../CHANGELOG.md)
 
 ## Start here
 
 | Doc | Purpose |
 |---|---|
+| [status/PORTFOLIO-WRAP.md](status/PORTFOLIO-WRAP.md) | Portfolio wrap — shipped vs deferred + GitHub About paste |
 | [INSTALL.md](INSTALL.md) | Operator / founder install |
 | [DEMO.md](DEMO.md) | Demo narrative (GPU-free path) |
 | [DECISIONS-v2.md](DECISIONS-v2.md) | Current release decisions & leftovers |
@@ -43,6 +44,7 @@
 
 | Doc | Purpose |
 |---|---|
+| [status/PORTFOLIO-WRAP.md](status/PORTFOLIO-WRAP.md) | Portfolio wrap — shipped vs deferred + GitHub About paste |
 | [status/LIVE-STATUS.md](status/LIVE-STATUS.md) | Founder live status — built, gaps, next slice |
 
 ## Research & continuous improvement
