@@ -4,6 +4,6 @@ httpx==0.28.1
 pydantic==2.10.4
 pydantic-settings==2.7.0
 lancedb==0.17.0
-pyarrow==18.1.0
+pyarrow==23.0.1
 numpy==2.2.1
-python-multipart==0.0.20
+python-multipart==0.0.31
